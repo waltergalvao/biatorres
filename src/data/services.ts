@@ -137,18 +137,18 @@ export const services: Record<ServiceSlug, Service> = {
     slug: 'consultoria',
     name: 'Consultoria de interiores',
     source: 'da consultoria online',
-    summary: 'Um ambiente resolvido online: layout, cores, materiais e a lista do que comprar.',
-    highlights: ['Briefing por vídeo', 'Moodboard e planta dos móveis', 'Lista de compras'],
+    summary: 'Um ambiente resolvido online: layout, cores, materiais e a orientação dos móveis.',
+    highlights: ['Briefing por vídeo', 'Moodboard e planta dos móveis', 'Orientação de móveis e medidas'],
     seo: {
       title: 'Consultoria de interiores online, R$ 450',
       description:
-        'Consultoria de interiores online por ambiente: briefing por vídeo, layout, moodboard e lista de móveis. Quarto R$ 450, sala R$ 500, cozinha R$ 600.',
+        'Consultoria de interiores online por ambiente: briefing por vídeo, layout, moodboard e orientação de móveis. Quarto R$ 450, sala R$ 500, cozinha R$ 600.',
     },
     hero: {
       eyebrow: 'Consultoria de interiores · online',
       title: 'Saiba o que comprar e onde colocar, com uma consultoria',
       accent: 'online',
-      lede: 'Você manda planta, fotos e medidas. Numa reunião por vídeo eu entendo como você vive e você recebe um PDF com a posição de cada móvel, cores, materiais e a lista dos móveis para comprar.',
+      lede: 'Você manda planta, fotos e medidas. Numa reunião por vídeo eu entendo como você vive e você recebe um PDF com a posição e a medida de cada móvel, cores e materiais.',
       image: '1615874959474-d609969a20ed',
       imageAlt: 'Quarto com cama de linho, almofadas laranja, quadros e plantas junto à janela',
     },
@@ -213,8 +213,8 @@ export const services: Record<ServiceSlug, Service> = {
             },
             {
               title: 'Móveis e decoração',
-              text: 'Sofás, cadeiras, mesas, tapetes, cortinas, luminárias, quadros e objetos dentro do seu orçamento.',
-              delivers: 'Lista de compras dentro do seu orçamento',
+              text: 'Que peças o ambiente pede (sofá, mesa, tapete, cortina, luminárias, quadros) e com que medida, cor e estilo, dentro do seu orçamento.',
+              delivers: 'Orientação de cada peça, para você escolher na loja que preferir',
             },
             {
               title: 'Apresentação final',
@@ -238,7 +238,7 @@ export const services: Record<ServiceSlug, Service> = {
     },
     notIncluded: [
       'Imagens 3D e detalhamento técnico para obra (estão no projeto por ambiente)',
-      'Links de compra dos móveis (estão no projeto por ambiente e no apartamento completo)',
+      'Seleção de produtos e links de compra (estão no projeto por ambiente e no apartamento completo)',
       'Compras, montagem e visitas presenciais',
       'Projetos de marcenaria, elétrica ou hidráulica',
     ],
@@ -246,7 +246,7 @@ export const services: Record<ServiceSlug, Service> = {
       { title: 'Mande uma mensagem', text: 'Diga qual ambiente quer resolver e a sua cidade. Eu respondo com o valor e as datas.' },
       { title: 'Envie planta, fotos e medidas', text: 'Foto de celular e medidas com trena bastam. Eu explico o que medir.' },
       { title: 'Briefing por vídeo', text: 'Uma conversa sobre sua rotina, seu estilo, seu orçamento e o que fica ou sai.' },
-      { title: 'Receba o PDF', text: 'Layout, moodboard e lista de compras, prontos para usar.' },
+      { title: 'Receba o PDF', text: 'Layout, moodboard e orientação de móveis, prontos para usar.' },
     ],
     faq: [
       onlineFaq,
@@ -259,8 +259,8 @@ export const services: Record<ServiceSlug, Service> = {
         a: 'Pode. A análise começa pelo que você já tem: o que fica, o que muda de lugar e o que vale substituir.',
       },
       {
-        q: 'Os produtos indicados cabem no meu orçamento?',
-        a: 'A seleção parte do orçamento que você informa no briefing.',
+        q: 'A consultoria indica os produtos para comprar?',
+        a: 'Não. Eu indico o tipo de cada peça, a medida, a cor e o estilo, dentro do orçamento que você informa no briefing, e você escolhe na loja que preferir. A seleção de produtos com links de compra está no projeto por ambiente e no apartamento completo.',
       },
       {
         q: 'Depois posso contratar um projeto completo?',

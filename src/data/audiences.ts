@@ -147,7 +147,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
           badge: 'Pronto, só mobiliar',
           why: 'Para mobiliar e decorar um imóvel que já está pronto, sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente' },
-          bullets: ['Layout e lista de móveis', 'Moodboard de cores e materiais', 'Entrega em PDF'],
+          bullets: ['Layout e orientação de móveis', 'Moodboard de cores e materiais', 'Entrega em PDF'],
           message:
             'Olá, Beatriz! Vim pela página para investidores. Quero a consultoria para mobiliar o imóvel (a partir de R$ 450 por ambiente). Os ambientes são:',
         },
@@ -216,7 +216,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
     },
     trust: [
       'Ainda na planta? Dá para começar antes das chaves',
-      'Comece por um ambiente, com lista de compras no seu orçamento',
+      'Comece por um ambiente, com orientação de móveis no seu orçamento',
       '100% online, de qualquer cidade',
     ],
     cta: {
@@ -249,7 +249,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
           badge: 'Para começar',
           why: 'Para mobiliar e decorar um ambiente de cada vez, sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente', note: 'Quarto R$ 450 · Sala R$ 500' },
-          bullets: ['Briefing por vídeo', 'Layout e moodboard', 'Lista de compras'],
+          bullets: ['Briefing por vídeo', 'Layout e moodboard', 'Orientação de móveis'],
           message:
             'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero a consultoria de um ambiente (a partir de R$ 450). O ambiente é:',
         },
@@ -278,7 +278,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       },
       {
         q: 'Tenho pouco orçamento. Vale a pena?',
-        a: 'A consultoria existe para isso: custa a partir de R$ 450 e evita a compra errada. A lista de produtos parte do orçamento que você informa no briefing.',
+        a: 'A consultoria existe para isso: custa a partir de R$ 450 e evita a compra errada. A orientação dos móveis parte do orçamento que você informa no briefing.',
       },
       {
         q: 'Posso comprar aos poucos?',
@@ -374,7 +374,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
           service: 'consultoria',
           why: 'Para reorganizar e decorar o studio sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente', note: 'Valor conforme a planta do studio' },
-          bullets: ['Layout orientativo', 'Moodboard de cores e materiais', 'Lista de compras'],
+          bullets: ['Layout orientativo', 'Moodboard de cores e materiais', 'Orientação de móveis'],
           message:
             'Olá, Beatriz! Vim pela página de studios. Quero a consultoria para o meu studio (a partir de R$ 450). Meu studio tem (m²):',
         },

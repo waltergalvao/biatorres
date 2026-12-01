@@ -33,10 +33,9 @@ export type Changes = { lead: string; points: string[] }
 
 export const changesBySlug = {
   consultoria: {
-    lead: 'Depois de receber o PDF, você ainda pode pedir ajustes. A ideia é que a lista de compras funcione de verdade na sua casa.',
+    lead: 'Depois de receber o PDF, você ainda pode pedir ajustes. A ideia é que o layout funcione de verdade na sua casa.',
     points: [
-      `Uma rodada de ajustes no layout e na lista de compras, em até ${support.smallChangesDays} dias depois da entrega.`,
-      'Um produto esgotou? Eu indico outro no mesmo estilo e na mesma faixa de preço.',
+      `Uma rodada de ajustes no layout e na orientação de móveis, em até ${support.smallChangesDays} dias depois da entrega.`,
       'Quer mudar o ambiente todo depois? Vira uma nova consultoria, com o valor da tabela.',
     ],
   },
@@ -64,5 +63,5 @@ export const changesFaq = {
 
 export const consultoriaChangesFaq = {
   q: changesQ,
-  a: `Pode. Você tem uma rodada de ajustes no layout e na lista de compras em até ${support.smallChangesDays} dias depois da entrega. Se um produto esgotar, eu indico outro parecido.`,
+  a: `Pode. Você tem uma rodada de ajustes no layout e na orientação de móveis em até ${support.smallChangesDays} dias depois da entrega.`,
 }

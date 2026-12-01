@@ -20,14 +20,14 @@ export const SHOW_TESTIMONIALS = false
 export const testimonials: Testimonial[] = [
   {
     quote:
-      'Comprei o studio na planta e não sabia por onde começar. A consultoria resolveu o layout e a lista de compras sem eu sair de casa.',
+      'Comprei o studio na planta e não sabia por onde começar. A consultoria resolveu o layout e as cores sem eu sair de casa.',
     name: 'Cliente de consultoria',
     detail: 'Studio de 32 m²',
     service: 'consultoria',
     audiences: ['primeiro-apartamento', 'studios'],
   },
   {
-    quote: 'A lista de compras me poupou semanas de pesquisa. Comprei quase tudo numa tarde.',
+    quote: 'Com o layout e a medida de cada peça na mão, comprei tudo sem medo de errar.',
     name: 'Cliente de consultoria',
     detail: 'Sala de estar',
     service: 'consultoria',

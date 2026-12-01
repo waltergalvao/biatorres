@@ -36,7 +36,7 @@ export const socialPosts: SocialPost[] = [
     image: s.consultoria.hero.image,
     imageAlt: s.consultoria.hero.imageAlt,
     price: { pre: 'A partir de', value: s.consultoria.price.value, unit: 'por ambiente', note: 'Quarto R$ 450 · Cozinha R$ 600' },
-    features: ['Briefing por vídeo', 'Moodboard, cores e materiais', 'Planta com a posição dos móveis', 'Lista de compras'],
+    features: ['Briefing por vídeo', 'Moodboard, cores e materiais', 'Planta com a posição dos móveis', 'Orientação de móveis'],
     cta: 'Chame no WhatsApp e comece pelo seu ambiente',
   },
   {

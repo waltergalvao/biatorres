@@ -36,7 +36,7 @@ export const serviceLinks: NavLink[] = [
   {
     href: '/servicos/consultoria',
     label: 'Consultoria de interiores',
-    description: 'Um ambiente resolvido online, com moodboard e lista de compras.',
+    description: 'Um ambiente resolvido online, com layout e moodboard.',
     meta: 'Online',
   },
   {
