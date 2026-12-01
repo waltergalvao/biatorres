@@ -238,6 +238,7 @@ export const services: Record<ServiceSlug, Service> = {
     },
     notIncluded: [
       'Imagens 3D e detalhamento técnico para obra (estão no projeto por ambiente)',
+      'Links de compra dos móveis (estão no projeto por ambiente e no apartamento completo)',
       'Compras, montagem e visitas presenciais',
       'Projetos de marcenaria, elétrica ou hidráulica',
     ],
@@ -360,7 +361,7 @@ export const services: Record<ServiceSlug, Service> = {
           title: 'Especificação',
           items: [
             { title: 'Especificação de materiais e acabamentos' },
-            { title: 'Indicação de mobiliário, louças, metais e luminárias' },
+            { title: 'Indicação de mobiliário, louças, metais e luminárias', text: 'Com os links de compra de cada item.' },
             { title: 'Caderno técnico para execução' },
             { title: 'Uma rodada consolidada de alterações por etapa' },
             { title: `Dúvidas da obra respondidas por ${support.questionsDays} dias após a entrega` },
@@ -512,7 +513,7 @@ export const services: Record<ServiceSlug, Service> = {
             { title: 'Especificação de revestimentos e acabamentos' },
             { title: 'Especificação de louças e metais' },
             { title: 'Especificação de iluminação' },
-            { title: 'Referências de mobiliário e decoração' },
+            { title: 'Referências de mobiliário e decoração', text: 'Com os links de compra de cada item.' },
             { title: 'Memorial descritivo' },
             { title: 'Caderno técnico organizado para execução' },
             ...(support.measureCheck ? [{ title: 'Conferência das medidas reais depois das chaves' }] : []),
