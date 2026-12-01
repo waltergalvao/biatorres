@@ -2,7 +2,7 @@
 // Every page (service cards, heroes, the "E se eu quiser mudar algo?" block and the FAQs) reads
 // these values, so the policy only needs changing here.
 //
-// TODO(owner): PROPOSED policy, not yet confirmed by Beatriz. Confirm or change each value:
+// The policy (confirmed by the owner):
 //   - questionsDays: how long questions from the marceneiro / pedreiro are answered for free
 //   - smallChangesDays: how long small adjustments are free (a finish, a measurement, a product
 //     that went out of stock)

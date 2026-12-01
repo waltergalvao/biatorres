@@ -16,8 +16,7 @@ export type IncludeGroup = { title?: string; items: IncludeItem[] }
 /** Discount on the whole contract from this many rooms on; the biggest tier reached applies. */
 export type AreaDiscount = { rooms: number; percent: number }
 
-// TODO(owner): placeholder tiers for more than one room in the same projeto por ambiente.
-// Confirm the percentages before merging.
+// Discount for more than one room in the same projeto por ambiente (confirmed by the owner).
 export const projetoDiscounts: AreaDiscount[] = [
   { rooms: 2, percent: 10 },
   { rooms: 3, percent: 15 },
