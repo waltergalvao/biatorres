@@ -12,7 +12,7 @@ export const alt = 'Beatriz Torres Arquitetura: serviço de projeto de interiore
 const CARDS: Record<ServiceSlug, { label: string; title: string; accent: string }> = {
   consultoria: {
     label: 'Consultoria de interiores · online',
-    title: 'Saiba o que comprar e onde colocar, com uma consultoria',
+    title: 'Saiba o que cabe e onde colocar, com uma consultoria',
     accent: 'online',
   },
   'projeto-por-ambiente': {

@@ -146,7 +146,7 @@ export const services: Record<ServiceSlug, Service> = {
     },
     hero: {
       eyebrow: 'Consultoria de interiores · online',
-      title: 'Saiba o que comprar e onde colocar, com uma consultoria',
+      title: 'Saiba o que cabe e onde colocar, com uma consultoria',
       accent: 'online',
       lede: 'Você manda planta, fotos e medidas. Numa reunião por vídeo eu entendo como você vive e você recebe um PDF com a posição e a medida de cada móvel, cores e materiais.',
       image: '1615874959474-d609969a20ed',
