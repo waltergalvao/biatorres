@@ -10,7 +10,7 @@
 
 import { EMAIL, SITE_URL, WHATSAPP_NUMBER, serviceLinks } from '@/lib/site'
 import { aboutSummary } from '@/data/about'
-import { services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
+import { areaPriceText, packageAreaText, services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
 
 export const SCHEMA_IDS = {
   /** The architecture practice (ProfessionalService / Organization). */
@@ -32,7 +32,7 @@ export const BUSINESS_DESCRIPTION =
 export const PHONE = `+${WHATSAPP_NUMBER}`
 /** Square PNG logo (src/app/logo.png/route.tsx). */
 export const LOGO_PATH = '/logo.png'
-export const PORTRAIT_PATH = '/images/beatriz-retrato.jpg'
+export const PORTRAIT_PATH = '/images/beatriz-retrato-2026.jpg'
 
 const KNOWS_ABOUT = [
   'Projeto de interiores',
@@ -54,17 +54,21 @@ type Thing = Record<string, unknown>
 /** Wraps nodes in one JSON-LD document. */
 export const graph = (...nodes: Thing[]) => ({ '@context': 'https://schema.org', '@graph': nodes })
 
-/** "R$ 3.750" -> 3750. */
-export const brl = (price: string) => Number(price.replace(/[^\d,]/g, '').replace(',', '.'))
+/** "R$ 3.750" -> 3750, "Total de R$ 9.600 para 60 m²" -> 9600 (the amount after "R$"). */
+export const brl = (price: string) => {
+  const amount = price.match(/R\$\s*([\d.]+(?:,\d+)?)/)?.[1] ?? price
+  return Number(amount.replace(/[^\d,]/g, '').replace(',', '.'))
+}
 
 /** Beatriz's job title (Person.jobTitle, article bylines). */
 export const JOB_TITLE = 'Arquiteta de interiores'
 
-/** 'R$ 450 a R$ 15.000': cheapest and most expensive public price, from the service data. */
+/** 'R$ 450 a R$ 9.600': cheapest and most expensive public price, from the service data. */
 function priceRange() {
   const all = serviceOrder.flatMap((slug) => {
     const { pricing } = services[slug]
     if (pricing.kind === 'rooms') return pricing.rows.map((row) => brl(row.price))
+    if (pricing.kind === 'area') return [pricing.minimum]
     return [brl(pricing.total ?? pricing.price)]
   })
   const fmt = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`
@@ -236,30 +240,61 @@ export function serviceSchema(slug: ServiceSlug): Thing {
     offers = {
       '@type': 'AggregateOffer',
       priceCurrency: 'BRL',
-      lowPrice: Math.min(...prices, ...(pricing.calculator ? [pricing.calculator.minimum] : [])),
+      lowPrice: Math.min(...prices),
       highPrice: Math.max(...prices),
       offerCount: rows.length,
       offers: rows,
-      // The m² rate is how the price is calculated, not an offer of its own.
-      ...(pricing.calculator
-        ? {
-            priceSpecification: [
-              {
-                '@type': 'UnitPriceSpecification',
-                price: pricing.calculator.perM2,
-                priceCurrency: 'BRL',
-                unitCode: 'MTK',
-                unitText: 'm²',
-              },
-              {
-                '@type': 'PriceSpecification',
-                minPrice: pricing.calculator.minimum,
-                priceCurrency: 'BRL',
-                description: `Valor mínimo por contratação: R$ ${pricing.calculator.minimum.toLocaleString('pt-BR')}`,
-              },
-            ],
-          }
-        : {}),
+    }
+  } else if (pricing.kind === 'area') {
+    // Priced by m² with a per-contract minimum: one offer, with the rate as its price specification.
+    offers = {
+      '@type': 'Offer',
+      name: `${service.name}, por m²`,
+      priceCurrency: 'BRL',
+      url,
+      seller: ref(SCHEMA_IDS.business),
+      description: areaPriceText(pricing),
+      priceSpecification: [
+        {
+          '@type': 'UnitPriceSpecification',
+          price: pricing.perM2,
+          priceCurrency: 'BRL',
+          unitCode: 'MTK',
+          unitText: 'm²',
+        },
+        {
+          '@type': 'PriceSpecification',
+          minPrice: pricing.minimum,
+          priceCurrency: 'BRL',
+          description: `Valor mínimo por contratação: R$ ${pricing.minimum.toLocaleString('pt-BR')}`,
+        },
+      ],
+    }
+  } else if (pricing.perM2) {
+    // Priced by area up to a cap: the rate, and the total at the cap as the maximum.
+    const max = pricing.total ? brl(pricing.total) : brl(pricing.price)
+    offers = {
+      '@type': 'Offer',
+      name: `${service.name} ${pricing.unit}`,
+      priceCurrency: 'BRL',
+      url,
+      seller: ref(SCHEMA_IDS.business),
+      description: `${packageAreaText({ ...pricing, perM2: pricing.perM2 })} Inclui: ${pricing.covers.join(', ')}.`,
+      priceSpecification: [
+        {
+          '@type': 'UnitPriceSpecification',
+          price: pricing.perM2,
+          priceCurrency: 'BRL',
+          unitCode: 'MTK',
+          unitText: 'm²',
+        },
+        {
+          '@type': 'PriceSpecification',
+          ...(pricing.minM2 ? { minPrice: pricing.perM2 * pricing.minM2 } : {}),
+          maxPrice: max,
+          priceCurrency: 'BRL',
+        },
+      ],
     }
   } else {
     const total = pricing.total ? brl(pricing.total) : brl(pricing.price)

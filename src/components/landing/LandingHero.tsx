@@ -15,7 +15,7 @@ export type LandingHeroProps = {
     image: string
     imageAlt: string
   }
-  price: { pre?: string; value: string; unit?: string; note: string }
+  price: { pre?: string; value: string; unit?: string; note?: string }
   cta: { label: string; message: string }
   trust: string[]
   secondary: { href: string; label: string }
@@ -58,7 +58,7 @@ export function LandingHero({ hero, price, cta, trust, secondary }: LandingHeroP
               </span>
               {price.unit && <span className="text-[15px] text-ink-soft">{price.unit}</span>}
             </p>
-            <p className="pb-1 text-[14px] leading-snug text-ink-soft">{price.note}</p>
+            {price.note && <p className="pb-1 text-[14px] leading-snug text-ink-soft">{price.note}</p>}
           </div>
 
           <div className="enter mt-6 flex flex-col gap-3 sm:flex-row md:mt-8" style={i(4)}>

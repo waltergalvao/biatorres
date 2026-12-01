@@ -8,7 +8,7 @@
 import { aboutStory, aboutSummary, principles } from '@/data/about'
 import { audienceHref, audienceOrder, audiences, type Audience } from '@/data/audiences'
 import { generalFaq, generalProcess } from '@/data/general'
-import { serviceHref, serviceOrder, services, type Faq, type Service } from '@/data/services'
+import { areaPriceText, packageAreaText, serviceHref, serviceOrder, services, type Faq, type Service } from '@/data/services'
 import { changesBySlug, support } from '@/data/support'
 import { articleMarkdownPath, articlePath, getAllArticles } from '@/lib/blog/articles'
 import { getArticleMarkdown } from '@/lib/blog/markdown'
@@ -25,7 +25,7 @@ const link = (label: string, path: string) => `[${label}](${absoluteUrl(path)})`
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n')
 const steps = (items: { title: string; text: string }[]) => items.map((s, n) => `${n + 1}. **${s.title}.** ${s.text}`).join('\n')
 const faq = (items: Faq[], level = '###') => items.map((f) => `${level} ${f.q}\n\n${f.a}`).join('\n\n')
-/** 'Total de R$ 15.000' -> 'total de R$ 15.000' (first letter only, so 'R$' stays). */
+/** 'Total de R$ 9.600' -> 'total de R$ 9.600' (first letter only, so 'R$' stays). */
 const lcFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const priceLine = (p: { pre?: string; value: string; unit?: string }) => [p.pre, p.value, p.unit].filter(Boolean).join(' ')
 
@@ -48,8 +48,10 @@ function pricingSummary(s: Service) {
   const p = s.pricing
   if (p.kind === 'rooms') {
     const rows = p.rows.map((r) => `${r.room}${p.showArea && r.area ? ` (${r.area})` : ''}: ${r.price}`).join('; ')
-    return `${priceLine(s.price)}. ${rows}.${p.calculator ? ` Valor mínimo por contratação: R$ ${p.calculator.minimum.toLocaleString('pt-BR')}.` : ''}`
+    return `${priceLine(s.price)}. ${rows}.`
   }
+  if (p.kind === 'area') return areaPriceText(p)
+  if (p.perM2) return `${packageAreaText({ ...p, perM2: p.perM2 })} Cobre: ${p.covers.join(', ')}.`
   return `${priceLine(s.price)}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre: ${p.covers.join(', ')}.`
 }
 
@@ -118,6 +120,8 @@ function serviceFull(s: Service) {
   const pricing =
     p.kind === 'rooms'
       ? `${p.intro}\n\n${list(p.rows.map((r) => `${r.room}${p.showArea && r.area ? ` (${r.area})` : ''}: ${r.price}`))}\n\n${p.foot}`
+      : p.kind === 'area'
+      ? `${areaPriceText(p)} O preço final depende da complexidade e do escopo, e o valor fechado vem por escrito antes de começar. A página tem uma calculadora com a área de cada ambiente.`
       : `${p.intro}\n\n${p.pre ? `${p.pre} ` : ''}${p.price}, ${p.unit}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre:\n\n${list(p.covers)}\n\n${p.foot}`
   const changes = changesBySlug[s.slug]
 

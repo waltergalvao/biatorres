@@ -36,7 +36,7 @@ export const serviceLinks: NavLink[] = [
   {
     href: '/servicos/consultoria',
     label: 'Consultoria de interiores',
-    description: 'Um ambiente resolvido online, com moodboard e lista de compras.',
+    description: 'Um ambiente resolvido online, com layout e moodboard.',
     meta: 'Online',
   },
   {
@@ -72,15 +72,6 @@ export const consultoriaPrices: RoomPrice[] = [
   { room: 'Sala de estar', price: 'R$ 500' },
   { room: 'Banheiro', price: 'R$ 550' },
   { room: 'Cozinha', price: 'R$ 600' },
-  { room: 'Sala integrada', price: 'R$ 650' },
+  { room: 'Sala de jantar + estar', price: 'R$ 650' },
   { room: 'Sala + cozinha', price: 'R$ 750' },
-]
-
-export const projetoPrices: RoomPrice[] = [
-  { room: 'Quarto', area: 'até 15 m²', price: 'R$ 3.750' },
-  { room: 'Sala de estar', area: 'até 20 m²', price: 'R$ 5.000' },
-  { room: 'Banheiro', area: 'até 6 m²', price: 'R$ 1.500' },
-  { room: 'Cozinha', area: 'até 12 m²', price: 'R$ 3.000' },
-  { room: 'Sala integrada', area: 'até 25 m²', price: 'R$ 6.250' },
-  { room: 'Sala + cozinha', area: 'até 30 m²', price: 'R$ 7.500' },
 ]

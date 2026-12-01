@@ -3,7 +3,8 @@ import { ArrowUpRight, Check, Minus } from 'lucide-react'
 import type { Service } from '@/data/services'
 import { unsplash, waLink } from '@/lib/site'
 import { WhatsAppIcon } from '../WhatsAppIcon'
-import { AreaCalculator } from './AreaCalculator'
+import { AreaQuote } from './AreaQuote'
+import { RoomsCalculator } from './RoomsCalculator'
 
 /** Prices for one service, plus what is not included, so nothing is a surprise later. */
 export function Pricing({ service }: { service: Service }) {
@@ -79,7 +80,28 @@ export function Pricing({ service }: { service: Service }) {
             </table>
           )}
 
-          {pricing.kind === 'package' && (
+          {pricing.kind === 'package' && pricing.perM2 && pricing.maxM2 && pricing.installments && (
+            <AreaQuote
+              perM2={pricing.perM2}
+              minM2={pricing.minM2 ?? 0}
+              maxM2={pricing.maxM2}
+              installments={pricing.installments}
+              source={service.source}
+              ctaLabel={cta.label}
+            >
+              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-ochre">Ambientes inclusos</p>
+              <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
+                {pricing.covers.map((c) => (
+                  <li key={c} className="flex gap-3 text-[16px] leading-snug">
+                    <Check size={18} aria-hidden className="mt-px shrink-0 text-ochre" />
+                    {c}
+                  </li>
+                ))}
+              </ul>
+            </AreaQuote>
+          )}
+
+          {pricing.kind === 'package' && !(pricing.perM2 && pricing.maxM2 && pricing.installments) && (
             <div className="mt-8 rounded-[28px] bg-ink p-7 text-linen md:p-10">
               <div className="flex flex-wrap items-baseline gap-x-3">
                 {pricing.pre && <span className="text-[20px] text-mist md:text-[24px]">{pricing.pre}</span>}
@@ -105,14 +127,13 @@ export function Pricing({ service }: { service: Service }) {
             </div>
           )}
 
-          <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{pricing.foot}</p>
-
-          {/* On mobile the calculator sits right under the table, so "#valores" lands next to it. */}
-          {pricing.kind === 'rooms' && pricing.calculator && (
-            <div className="mt-8 lg:hidden">
-              <AreaCalculator perM2={pricing.calculator.perM2} minimum={pricing.calculator.minimum} />
+          {pricing.kind === 'area' && (
+            <div className="mt-8">
+              <RoomsCalculator perM2={pricing.perM2} minimum={pricing.minimum} discounts={pricing.discounts} />
             </div>
           )}
+
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{pricing.foot}</p>
 
           <div className="mt-10 rounded-[24px] border border-ink/15 p-6 md:p-7">
             <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Não está incluso</h3>
@@ -128,21 +149,15 @@ export function Pricing({ service }: { service: Service }) {
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
-          {pricing.kind === 'rooms' && pricing.calculator ? (
-            <div className="hidden lg:block">
-              <AreaCalculator perM2={pricing.calculator.perM2} minimum={pricing.calculator.minimum} />
-            </div>
-          ) : (
-            <div className="photo-zoom relative hidden overflow-hidden rounded-[28px] lg:block lg:min-h-[420px] lg:flex-1">
-              <Image
-                src={unsplash(service.sideImage.id)}
-                alt={service.sideImage.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-          )}
+          <div className="photo-zoom relative hidden overflow-hidden rounded-[28px] lg:block lg:min-h-[420px] lg:flex-1">
+            <Image
+              src={unsplash(service.sideImage.id)}
+              alt={service.sideImage.alt}
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
           <div className="rounded-[24px] bg-paper p-7">
             <p className="font-display text-[24px] leading-tight text-ink">
               Valor fechado antes de começar

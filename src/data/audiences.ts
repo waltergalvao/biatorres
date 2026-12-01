@@ -61,7 +61,7 @@ export type Audience = {
 // the 10x for the apartment is com ou sem juros (and by which method).
 const paymentFaq: Faq = {
   q: 'Como é o pagamento?',
-  a: 'Pagamento do apartamento completo: em até 10x de R$ 1.500. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+  a: 'Pagamento do apartamento completo: em até 10x, de 10x de R$ 640 a 10x de R$ 960, conforme a área. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
 }
 
 export const audiences: Record<AudienceSlug, Audience> = {
@@ -97,7 +97,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'Studio de 30 m² com projeto e 3D: R$ 7.500 · Apartamento até 60 m²: 10x de R$ 1.500',
+      note: 'Studio ou apê inteiro com projeto e 3D: a partir de R$ 6.400',
     },
     trust: ['Para temporada ou contrato longo', 'Compras e obra definidas antes das chaves', 'Executável à distância'],
     cta: {
@@ -128,26 +128,26 @@ export const audiences: Record<AudienceSlug, Audience> = {
         {
           service: 'apartamento-completo',
           badge: 'Na planta ou vai reformar',
-          why: 'Para preparar o imóvel inteiro, do layout aos acabamentos, com um conceito só.',
-          price: { pre: '10x de', value: 'R$ 1.500', unit: 'até 60 m²', note: 'Total de R$ 15.000 · valor fixo, com lavanderia e circulação' },
+          why: 'Para preparar o imóvel inteiro, studio ou apartamento até 60 m², do layout aos acabamentos, com um conceito só.',
+          price: { pre: 'a partir de 10x de', value: 'R$ 640', note: 'R$ 160/m², de R$ 6.400 a R$ 9.600 · com lavanderia e circulação' },
           bullets: ['3D de todos os ambientes (até 10 vistas)', 'Marcenaria, iluminação e pontos elétricos', 'Memorial e caderno técnico para a obra'],
           message:
-            'Olá, Beatriz! Vim pela página para investidores. Quero o projeto do apartamento completo (10x de R$ 1.500, até 60 m²). Meu imóvel tem (m²):',
+            'Olá, Beatriz! Vim pela página para investidores. Quero o projeto do apartamento completo (R$ 160/m², até 60 m²). Meu imóvel tem (m²):',
         },
         {
           service: 'projeto-por-ambiente',
-          badge: 'Studio ou um ambiente',
-          why: 'Para projetar um studio inteiro, ou só a cozinha e o banheiro, onde a manutenção mais pesa.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: R$ 7.500 · Banheiro até 6 m²: R$ 1.500' },
+          badge: 'Um ou dois ambientes',
+          why: 'Para projetar só a cozinha e o banheiro, onde a manutenção mais pesa.',
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Banheiro: a partir de R$ 1.500' },
           bullets: ['Imagens 3D realistas', 'Marcenaria e bancadas detalhadas', 'Caderno técnico para a obra'],
-          message: 'Olá, Beatriz! Vim pela página para investidores. Quero o projeto por ambiente (R$ 250/m²) para:',
+          message: 'Olá, Beatriz! Vim pela página para investidores. Quero o projeto por ambiente (a partir de R$ 250/m²) para:',
         },
         {
           service: 'consultoria',
           badge: 'Pronto, só mobiliar',
           why: 'Para mobiliar e decorar um imóvel que já está pronto, sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente' },
-          bullets: ['Layout e lista de móveis com links', 'Moodboard de cores e materiais', 'Entrega em PDF'],
+          bullets: ['Layout e orientação de móveis', 'Moodboard de cores e materiais', 'Entrega em PDF'],
           message:
             'Olá, Beatriz! Vim pela página para investidores. Quero a consultoria para mobiliar o imóvel (a partir de R$ 450 por ambiente). Os ambientes são:',
         },
@@ -198,7 +198,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
     seo: {
       title: 'Interiores para o primeiro apartamento',
       description:
-        'Pegou as chaves do primeiro apê? Consultoria online desde R$ 450 por ambiente para decidir layout, móveis e cores, ou o apartamento inteiro em 10x de R$ 1.500.',
+        'Pegou as chaves do primeiro apê? Consultoria online desde R$ 450 por ambiente para decidir layout, móveis e cores, ou o apartamento inteiro a R$ 160/m².',
     },
     hero: {
       eyebrow: 'Primeiro apartamento',
@@ -212,11 +212,11 @@ export const audiences: Record<AudienceSlug, Audience> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'O apartamento inteiro, até 60 m², em 10x de R$ 1.500',
+      note: 'O apartamento inteiro, até 60 m², a R$ 160/m²',
     },
     trust: [
       'Ainda na planta? Dá para começar antes das chaves',
-      'Comece por um ambiente, com lista de compras no seu orçamento',
+      'Comece por um ambiente, com orientação de móveis no seu orçamento',
       '100% online, de qualquer cidade',
     ],
     cta: {
@@ -234,7 +234,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
         'Tomadas e luminárias no lugar errado depois da obra',
       ],
       with: [
-        'Medidas conferidas antes de cada compra',
+        'Compras feitas com as medidas do projeto na mão',
         'Compras planejadas para caber no orçamento',
         'Um conceito que liga todos os ambientes',
         'Elétrica e marcenaria decididas antes da obra',
@@ -249,7 +249,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
           badge: 'Para começar',
           why: 'Para mobiliar e decorar um ambiente de cada vez, sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente', note: 'Quarto R$ 450 · Sala R$ 500' },
-          bullets: ['Briefing por vídeo', 'Layout e moodboard', 'Lista de compras com links'],
+          bullets: ['Briefing por vídeo', 'Layout e moodboard', 'Orientação de móveis'],
           message:
             'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero a consultoria de um ambiente (a partir de R$ 450). O ambiente é:',
         },
@@ -257,17 +257,17 @@ export const audiences: Record<AudienceSlug, Audience> = {
           service: 'apartamento-completo',
           badge: 'Vai reformar',
           why: 'Comprou na planta ou vai reformar? Projete o apartamento inteiro antes da obra.',
-          price: { pre: '10x de', value: 'R$ 1.500', unit: 'até 60 m²', note: 'Total de R$ 15.000 · todos os ambientes inclusos' },
+          price: { pre: 'a partir de 10x de', value: 'R$ 640', note: 'R$ 160/m², de R$ 6.400 a R$ 9.600 · todos os ambientes inclusos' },
           bullets: ['3D de todos os ambientes', 'Pontos elétricos e marcenaria', 'Caderno técnico para a obra'],
           message:
-            'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto do apartamento completo (10x de R$ 1.500, até 60 m²). Meu apê tem (m²):',
+            'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto do apartamento completo (R$ 160/m², até 60 m²). Meu apê tem (m²):',
         },
         {
           service: 'projeto-por-ambiente',
           why: 'Para a cozinha ou o banheiro que vão passar por reforma.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Cozinha até 12 m² por R$ 3.000' },
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Cozinha de 12 m²: a partir de R$ 3.000' },
           bullets: ['Imagens 3D realistas', 'Marcenaria e bancadas', 'Caderno técnico'],
-          message: 'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto por ambiente (R$ 250/m²). O ambiente é:',
+          message: 'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto por ambiente (a partir de R$ 250/m²). O ambiente é:',
         },
       ],
     },
@@ -278,7 +278,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       },
       {
         q: 'Tenho pouco orçamento. Vale a pena?',
-        a: 'A consultoria existe para isso: custa a partir de R$ 450 e evita a compra errada. A lista de produtos parte do orçamento que você informa no briefing.',
+        a: 'A consultoria existe para isso: custa a partir de R$ 450 e evita a compra errada. A orientação dos móveis parte do orçamento que você informa no briefing.',
       },
       {
         q: 'Posso comprar aos poucos?',
@@ -317,7 +317,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
     seo: {
       title: 'Projeto de interiores para studio',
       description:
-        'Projeto de interiores para studio: dormir, trabalhar e receber no mesmo ambiente. Projeto com 3D e marcenaria a R$ 250/m² ou consultoria online desde R$ 450.',
+        'Projeto de interiores para studio: dormir, trabalhar e receber no mesmo ambiente. Projeto do studio inteiro com 3D e marcenaria a partir de R$ 6.400, ou consultoria online desde R$ 450.',
     },
     hero: {
       eyebrow: 'Projeto para studios',
@@ -328,13 +328,12 @@ export const audiences: Record<AudienceSlug, Audience> = {
       image: '1522708323590-d24dbb6b0267',
       imageAlt: 'Sala e jantar integrados em apartamento compacto com piso de madeira e poltrona vermelha',
     },
-    // TODO(owner): the strategy document has no studio-specific price. This uses the
-    // projeto por ambiente rate (R$ 250/m²) for the whole studio; confirm or adjust.
+    // The whole studio is the apartamento completo (R$ 160/m², minimum R$ 6.400 = 40 m²).
     price: {
-      pre: 'projeto a',
-      value: 'R$ 250',
-      unit: 'por m²',
-      note: 'Studio de 30 m²: R$ 7.500 · Consultoria a partir de R$ 450',
+      pre: 'projeto do studio a partir de',
+      value: 'R$ 6.400',
+      unit: 'em até 10x',
+      note: 'Só a cozinha ou o banheiro: a partir de R$ 1.500 · Consultoria a partir de R$ 450',
     },
     trust: ['Marcenaria pensada para cada centímetro', '3D antes de comprar ou quebrar', 'Para quem mora ou para quem aluga'],
     cta: {
@@ -358,23 +357,30 @@ export const audiences: Record<AudienceSlug, Audience> = {
       ],
     },
     packages: {
-      title: 'Dois caminhos para o seu studio',
-      lede: 'Com obra e marcenaria, ou só com móveis e decoração.',
+      title: 'Três caminhos para o seu studio',
+      lede: 'O studio inteiro, só a cozinha e o banheiro, ou só móveis e decoração.',
       items: [
         {
-          service: 'projeto-por-ambiente',
+          service: 'apartamento-completo',
           title: 'Projeto do studio',
           badge: 'Mais indicado',
-          why: 'O studio inteiro como um ambiente só, com 3D, marcenaria e caderno técnico.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: R$ 7.500' },
-          bullets: ['Layout e marcenaria sob medida', 'Imagens 3D realistas', 'Caderno técnico para a obra'],
-          message: 'Olá, Beatriz! Vim pela página de studios. Quero o projeto do studio (R$ 250/m²). Meu studio tem (m²):',
+          why: 'O studio inteiro com um conceito só: 3D de todos os ambientes, marcenaria e caderno técnico.',
+          price: { pre: 'a partir de', value: 'R$ 6.400', unit: 'em até 10x', note: 'Valor mínimo, para studios de até 40 m²' },
+          bullets: ['Layout e marcenaria sob medida', '3D de todos os ambientes', 'Caderno técnico para a obra'],
+          message: 'Olá, Beatriz! Vim pela página de studios. Quero o projeto do studio inteiro (a partir de R$ 6.400). Meu studio tem (m²):',
+        },
+        {
+          service: 'projeto-por-ambiente',
+          why: 'Para reformar só a cozinha ou o banheiro do studio.',
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Banheiro: a partir de R$ 1.500' },
+          bullets: ['Imagens 3D realistas', 'Marcenaria e bancadas detalhadas', 'Caderno técnico para a obra'],
+          message: 'Olá, Beatriz! Vim pela página de studios. Quero o projeto por ambiente (a partir de R$ 250/m²) para:',
         },
         {
           service: 'consultoria',
           why: 'Para reorganizar e decorar o studio sem obra.',
           price: { pre: 'a partir de', value: 'R$ 450', unit: 'por ambiente', note: 'Valor conforme a planta do studio' },
-          bullets: ['Layout orientativo', 'Moodboard de cores e materiais', 'Lista de compras com links'],
+          bullets: ['Layout orientativo', 'Moodboard de cores e materiais', 'Orientação de móveis'],
           message:
             'Olá, Beatriz! Vim pela página de studios. Quero a consultoria para o meu studio (a partir de R$ 450). Meu studio tem (m²):',
         },
@@ -387,7 +393,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       },
       {
         q: 'Meu studio tem menos de 20 m². Dá para fazer?',
-        a: 'Dá, e é onde o projeto mais faz diferença. O valor segue R$ 250/m², com mínimo de R$ 1.500 por contratação.',
+        a: 'Dá, e é onde o projeto mais faz diferença. O projeto do studio inteiro tem valor mínimo de R$ 6.400. Se você só vai reformar a cozinha ou o banheiro, o projeto por ambiente começa em R$ 1.500.',
       },
       {
         q: 'Dá para ter cama de casal e sala?',

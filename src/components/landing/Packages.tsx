@@ -11,37 +11,46 @@ import { WhatsAppIcon } from '../WhatsAppIcon'
  * the visitor instead of sending them to the service page.
  */
 export function Packages({ title, lede, items }: { title: string; lede: string; items: Package[] }) {
+  // Side by side, the cards share four rows through subgrid (heading, price, list, action), so
+  // the price divider and the button line up whatever the length of each description.
+  const side =
+    items.length === 3
+      ? { list: 'lg:grid-cols-3 lg:gap-x-6 lg:gap-y-0', cell: 'lg:row-span-4 lg:grid lg:grid-rows-subgrid lg:gap-y-0' }
+      : { list: 'md:grid-cols-2 md:gap-y-0 lg:gap-x-6', cell: 'md:row-span-4 md:grid md:grid-rows-subgrid md:gap-y-0' }
+
   return (
     <section id="pacotes" aria-labelledby="pacotes-title" className="section-y bg-sand" data-placement="pacotes">
       <div className="container-site">
         <SectionHeader id="pacotes-title" eyebrow="Pacotes e valores" title={title} lede={lede} />
 
-        <ul className={`mt-14 grid gap-5 lg:gap-6 ${items.length === 3 ? 'lg:grid-cols-3' : 'md:grid-cols-2'}`}>
+        <ul className={`mt-14 grid gap-5 ${side.list}`}>
           {items.map((p, n) => {
             const featured = n === 0
             const s = services[p.service]
             const soft = featured ? 'text-mist' : 'text-ink-soft'
             return (
-              <li key={p.service} className="flex">
+              <li key={p.service} className={`flex ${side.cell}`}>
                 <article
                   data-placement={`pacote-${p.service}`}
-                  className={`flex w-full flex-col rounded-[28px] p-7 md:p-9 ${
+                  className={`flex w-full flex-col rounded-[28px] p-7 md:p-9 ${side.cell} ${
                     featured ? 'bg-ink text-linen' : 'border border-line bg-paper text-ink'
                   }`}
                 >
-                  <div className="flex min-h-[28px] items-start justify-between gap-4">
-                    {p.badge && (
-                      <span
-                        className={`rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] ${
-                          featured ? 'bg-ochre text-ink' : 'bg-sand text-ink'
-                        }`}
-                      >
-                        {p.badge}
-                      </span>
-                    )}
+                  <div>
+                    <div className="flex min-h-[28px] items-start justify-between gap-4">
+                      {p.badge && (
+                        <span
+                          className={`rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] ${
+                            featured ? 'bg-ochre text-ink' : 'bg-sand text-ink'
+                          }`}
+                        >
+                          {p.badge}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="mt-5 font-display text-heading">{p.title ?? s.name}</h3>
+                    <p className={`mt-2 text-[15px] leading-relaxed ${soft}`}>{p.why}</p>
                   </div>
-                  <h3 className="mt-5 font-display text-heading">{p.title ?? s.name}</h3>
-                  <p className={`mt-2 text-[15px] leading-relaxed ${soft}`}>{p.why}</p>
 
                   <div className={`mt-7 border-t pt-6 ${featured ? 'border-linen/15' : 'border-line'}`}>
                     {p.price.pre && <span className={`block text-[14px] ${soft}`}>{p.price.pre}</span>}

@@ -2,7 +2,7 @@
 // page, so every field here is written for one service and one intent.
 // Prices come from the owner's strategy document. Keep them in sync with src/lib/site.ts.
 
-import { consultoriaPrices, projetoPrices, type RoomPrice } from '@/lib/site'
+import { consultoriaPrices, type RoomPrice } from '@/lib/site'
 import type { DeliverableId } from '@/components/sections/Deliverables'
 import { changesFaq, consultoriaChangesFaq, support, supportLabel } from './support'
 
@@ -12,6 +12,40 @@ export type Step = { title: string; text: string }
 export type Faq = { q: string; a: string }
 export type IncludeItem = { title: string; text?: string; delivers?: string }
 export type IncludeGroup = { title?: string; items: IncludeItem[] }
+
+/** Discount on the whole contract from this many rooms on; the biggest tier reached applies. */
+export type AreaDiscount = { rooms: number; percent: number }
+
+// Discount for more than one room in the same projeto por ambiente (confirmed by the owner).
+export const projetoDiscounts: AreaDiscount[] = [
+  { rooms: 2, percent: 10 },
+  { rooms: 3, percent: 15 },
+]
+
+/** "10% com 2 ambientes e 15% com 3 ou mais". */
+export const discountsText = (tiers: AreaDiscount[]) => {
+  const parts = tiers.map((t, i) => `${t.percent}% com ${t.rooms} ${i === tiers.length - 1 ? 'ou mais' : 'ambientes'}`)
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : parts.join('')
+}
+
+/** The area price in one sentence, for structured data and llms.txt. */
+export const areaPriceText = (p: { perM2: number; minimum: number; discounts: AreaDiscount[] }) =>
+  `A partir de R$ ${p.perM2.toLocaleString('pt-BR')} por m², com mínimo de R$ ${p.minimum.toLocaleString('pt-BR')} por contratação.${
+    p.discounts.length ? ` Mais de um ambiente no mesmo projeto sai com desconto: ${discountsText(p.discounts)}.` : ''
+  }`
+
+/**
+ * A package priced by area in one sentence, for structured data and llms.txt:
+ * "R$ 160 por m², até 60 m², de R$ 6.400 (mínimo, 40 m²) a R$ 9.600, em até 10x."
+ */
+export const packageAreaText = (p: { perM2: number; minM2?: number; maxM2?: number; installments?: number }) => {
+  const brl = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`
+  const range =
+    p.minM2 && p.maxM2
+      ? `, de ${brl(p.perM2 * p.minM2)} (mínimo, ${p.minM2} m²) a ${brl(p.perM2 * p.maxM2)}`
+      : ''
+  return `${brl(p.perM2)} por m²${p.maxM2 ? `, até ${p.maxM2} m²` : ''}${range}${p.installments ? `, em até ${p.installments}x` : ''}.`
+}
 
 export type Pricing =
   | {
@@ -25,13 +59,31 @@ export type Pricing =
       rowItem: string
       showArea: boolean
       foot: string
-      calculator?: { perM2: number; minimum: number }
+    }
+  | {
+      /** Priced by area: a calculator with one line per room instead of a table. */
+      kind: 'area'
+      title: string
+      intro: string
+      framing: string
+      perM2: number
+      /** Minimum per contract, after the discount. */
+      minimum: number
+      discounts: AreaDiscount[]
+      foot: string
     }
   | {
       kind: 'package'
       title: string
       intro: string
       framing: string
+      /** When the package is priced by area: the rate, so structured data can state it. */
+      perM2?: number
+      /** With perM2: the area charged at least (smaller homes pay this), the largest area sold and
+       * the number of installments, for the area quote. */
+      minM2?: number
+      maxM2?: number
+      installments?: number
       pre?: string
       price: string
       unit: string
@@ -67,7 +119,7 @@ export type Service = {
   deliverables?: DeliverableId[]
   /** Price anchor shown in the hero and the mobile sticky bar. */
   /** `total` is the small print under an installment price (home card). */
-  price: { pre?: string; value: string; unit?: string; note: string; total?: string }
+  price: { pre?: string; value: string; unit?: string; note?: string; total?: string }
   trust: string[]
   cta: { label: string; message: string }
   fit: {
@@ -89,7 +141,7 @@ export type Service = {
 // the 10x for the apartment is com ou sem juros (and by which method).
 const paymentFaq: Faq = {
   q: 'Como é o pagamento?',
-  a: 'Pagamento do apartamento completo: em até 10x de R$ 1.500. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+  a: 'Pagamento do apartamento completo: em até 10x, de 10x de R$ 640 a 10x de R$ 960, conforme a área. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
 }
 
 const onlineFaq: Faq = {
@@ -102,18 +154,18 @@ export const services: Record<ServiceSlug, Service> = {
     slug: 'consultoria',
     name: 'Consultoria de interiores',
     source: 'da consultoria online',
-    summary: 'Um ambiente resolvido online: layout, cores, materiais e a lista do que comprar.',
-    highlights: ['Briefing por vídeo', 'Moodboard e planta dos móveis', 'Lista de compras com links'],
+    summary: 'Um ambiente resolvido online: layout, cores, materiais e a orientação dos móveis.',
+    highlights: ['Briefing por vídeo', 'Moodboard e planta dos móveis', 'Orientação de móveis e medidas'],
     seo: {
       title: 'Consultoria de interiores online, R$ 450',
       description:
-        'Consultoria de interiores online por ambiente: briefing por vídeo, layout, moodboard e lista de móveis com links. Quarto R$ 450, sala R$ 500, cozinha R$ 600.',
+        'Consultoria de interiores online por ambiente: briefing por vídeo, layout, moodboard e orientação de móveis. Quarto R$ 450, sala R$ 500, cozinha R$ 600.',
     },
     hero: {
       eyebrow: 'Consultoria de interiores · online',
-      title: 'Saiba o que comprar e onde colocar, com uma consultoria',
-      accent: 'online',
-      lede: 'Você manda planta, fotos e medidas. Numa reunião por vídeo eu entendo como você vive e você recebe um PDF com a posição de cada móvel, cores, materiais e os móveis com links de compra.',
+      title: 'Sua casa mais bonita, com uma arquiteta',
+      accent: 'do seu lado',
+      lede: 'Você manda planta, fotos e medidas. Numa reunião por vídeo eu entendo como você vive e você recebe um PDF com a posição e a medida de cada móvel, cores e materiais.',
       image: '1615874959474-d609969a20ed',
       imageAlt: 'Quarto com cama de linho, almofadas laranja, quadros e plantas junto à janela',
     },
@@ -123,7 +175,6 @@ export const services: Record<ServiceSlug, Service> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'Quarto R$ 450 · Sala + cozinha R$ 750',
     },
     trust: ['100% online, de qualquer cidade', 'Valor fechado antes de começar', 'Aproveita os móveis que você já tem'],
     cta: {
@@ -178,8 +229,8 @@ export const services: Record<ServiceSlug, Service> = {
             },
             {
               title: 'Móveis e decoração',
-              text: 'Sofás, cadeiras, mesas, tapetes, cortinas, luminárias, quadros e objetos dentro do seu orçamento.',
-              delivers: 'Produtos com lojas e links de compra',
+              text: 'Que peças o ambiente pede (sofá, mesa, tapete, cortina, luminárias, quadros) e com que medida, cor e estilo, dentro do seu orçamento.',
+              delivers: 'Orientação de cada peça, para você escolher na loja que preferir',
             },
             {
               title: 'Apresentação final',
@@ -202,7 +253,8 @@ export const services: Record<ServiceSlug, Service> = {
       foot: 'Mais de um ambiente? Os valores se somam. Mande a planta e eu confirmo o total.',
     },
     notIncluded: [
-      'Imagens 3D e detalhamento técnico para obra (estão no projeto por ambiente)',
+      'Imagens 3D e detalhamento técnico para obra',
+      'Seleção de produtos e links de compra',
       'Compras, montagem e visitas presenciais',
       'Projetos de marcenaria, elétrica ou hidráulica',
     ],
@@ -210,7 +262,7 @@ export const services: Record<ServiceSlug, Service> = {
       { title: 'Mande uma mensagem', text: 'Diga qual ambiente quer resolver e a sua cidade. Eu respondo com o valor e as datas.' },
       { title: 'Envie planta, fotos e medidas', text: 'Foto de celular e medidas com trena bastam. Eu explico o que medir.' },
       { title: 'Briefing por vídeo', text: 'Uma conversa sobre sua rotina, seu estilo, seu orçamento e o que fica ou sai.' },
-      { title: 'Receba o PDF', text: 'Layout, moodboard e lista de compras com links, prontos para usar.' },
+      { title: 'Receba o PDF', text: 'Layout, moodboard e orientação de móveis, prontos para usar.' },
     ],
     faq: [
       onlineFaq,
@@ -223,8 +275,8 @@ export const services: Record<ServiceSlug, Service> = {
         a: 'Pode. A análise começa pelo que você já tem: o que fica, o que muda de lugar e o que vale substituir.',
       },
       {
-        q: 'Os produtos indicados cabem no meu orçamento?',
-        a: 'A seleção parte do orçamento que você informa no briefing. Os links seguem a disponibilidade das lojas no momento da entrega.',
+        q: 'A consultoria indica os produtos para comprar?',
+        a: 'Não. Eu indico o tipo de cada peça, a medida, a cor e o estilo, dentro do orçamento que você informa no briefing, e você escolhe na loja que preferir. A seleção de produtos com links de compra está no projeto por ambiente e no apartamento completo.',
       },
       {
         q: 'Depois posso contratar um projeto completo?',
@@ -250,7 +302,7 @@ export const services: Record<ServiceSlug, Service> = {
     seo: {
       title: 'Projeto de interiores por ambiente com 3D',
       description:
-        'Projeto de cozinha, banheiro, quarto ou sala com imagens 3D, marcenaria detalhada e caderno técnico para a obra. R$ 250/m², banheiro até 6 m² por R$ 1.500.',
+        'Projeto de cozinha, banheiro, quarto ou sala com imagens 3D, marcenaria detalhada e caderno técnico para a obra. A partir de R$ 250/m².',
     },
     hero: {
       eyebrow: 'Projeto completo por ambiente',
@@ -263,9 +315,10 @@ export const services: Record<ServiceSlug, Service> = {
     },
     heroSecondary: { href: '#valores', label: 'Calcule o valor do seu ambiente' },
     price: {
+      pre: 'a partir de',
       value: 'R$ 250',
       unit: 'por m²',
-      note: 'Banheiro até 6 m² R$ 1.500 · Cozinha até 12 m² R$ 3.000',
+      note: 'O valor final depende da complexidade do ambiente e sai fechado antes de começar.',
     },
     trust: ['Imagens 3D antes de gastar com obra', 'Caderno técnico para marceneiro e pedreiro', `Ajustes por etapa e ${supportLabel.toLowerCase()}`],
     cta: {
@@ -324,7 +377,7 @@ export const services: Record<ServiceSlug, Service> = {
           title: 'Especificação',
           items: [
             { title: 'Especificação de materiais e acabamentos' },
-            { title: 'Indicação de mobiliário, louças, metais e luminárias' },
+            { title: 'Indicação de mobiliário, louças, metais e luminárias', text: 'Com os links de compra de cada item.' },
             { title: 'Caderno técnico para execução' },
             { title: 'Uma rodada consolidada de alterações por etapa' },
             { title: `Dúvidas da obra respondidas por ${support.questionsDays} dias após a entrega` },
@@ -333,16 +386,15 @@ export const services: Record<ServiceSlug, Service> = {
       ],
     },
     pricing: {
-      kind: 'rooms',
-      title: 'R$ 250 por m², com valor fechado',
-      intro: 'Valores de referência para os tamanhos mais comuns. Para outra metragem, use a calculadora.',
+      kind: 'area',
+      title: 'A partir de R$ 250 por m², com valor fechado',
+      intro: `Coloque a área de cada ambiente e veja o valor na hora. Mais de um ambiente no mesmo projeto sai com desconto: ${discountsText(projetoDiscounts)}.`,
       framing:
         'Marcenaria refeita é o erro mais caro de uma reforma. O projeto custa uma fração da obra e evita refazer.',
-      rows: projetoPrices,
-      rowItem: 'o projeto de',
-      showArea: true,
+      perM2: 250,
+      minimum: 1500,
+      discounts: projetoDiscounts,
       foot: 'Valor mínimo por contratação: R$ 1.500. O preço final depende da complexidade e do escopo, e eu passo o valor fechado antes de começar.',
-      calculator: { perM2: 250, minimum: 1500 },
     },
     notIncluded: [
       'Gerenciamento e acompanhamento presencial da obra',
@@ -362,11 +414,11 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Como o valor é calculado?',
-        a: 'R$ 250 por metro quadrado do ambiente, com mínimo de R$ 1.500 por contratação. Ambientes mais complexos podem ter ajuste, e eu passo o valor fechado antes de começar.',
+        a: 'A partir de R$ 250 por metro quadrado do ambiente, com mínimo de R$ 1.500 por contratação. Ambientes mais complexos podem ter ajuste, e eu passo o valor fechado antes de começar.',
       },
       {
-        q: 'Meu ambiente é maior que o da tabela. Quanto fica?',
-        a: 'Multiplique a área por R$ 250 para ter a referência. Mande a planta pelo WhatsApp e eu confirmo o valor final.',
+        q: 'Vou fazer mais de um ambiente. Tem desconto?',
+        a: `Tem. Com mais de um ambiente no mesmo projeto, o total sai com desconto: ${discountsText(projetoDiscounts)}. Coloque a área de cada um na calculadora, ou mande a planta pelo WhatsApp e eu confirmo o valor.`,
       },
       {
         q: 'Quantas alterações posso pedir?',
@@ -397,7 +449,7 @@ export const services: Record<ServiceSlug, Service> = {
     seo: {
       title: 'Projeto de apartamento completo até 60 m²',
       description:
-        'Projeto de interiores do apartamento inteiro até 60 m², em 10x de R$ 1.500: todos os ambientes, até 10 imagens 3D, projeto técnico e caderno para a obra.',
+        'Projeto de interiores do apartamento inteiro até 60 m², a R$ 160/m²: todos os ambientes, até 10 imagens 3D, projeto técnico e caderno para a obra.',
     },
     hero: {
       eyebrow: 'Projeto completo de apartamento',
@@ -409,15 +461,14 @@ export const services: Record<ServiceSlug, Service> = {
     },
     heroSecondary: { href: '#valores', label: 'Ver o que o pacote cobre' },
     price: {
-      pre: '10x de',
-      value: 'R$ 1.500',
-      unit: 'até 60 m²',
-      note: 'Total de R$ 15.000, com todos os ambientes inclusos',
-      total: 'Total de R$ 15.000',
+      pre: 'a partir de 10x de',
+      value: 'R$ 640',
+      note: 'R$ 160 por m². O valor final depende da complexidade do apartamento e sai fechado antes de começar.',
+      total: 'Total a partir de R$ 6.400',
     },
     trust: [
       'Até 10 imagens 3D',
-      ...(support.measureCheck ? ['Medidas conferidas depois das chaves'] : ['Plantas técnicas e memorial descritivo']),
+      ...(support.measureCheck ? ['Projeto ajustado às medidas reais depois das chaves'] : ['Plantas técnicas e memorial descritivo']),
       supportLabel,
     ],
     cta: {
@@ -477,10 +528,10 @@ export const services: Record<ServiceSlug, Service> = {
             { title: 'Especificação de revestimentos e acabamentos' },
             { title: 'Especificação de louças e metais' },
             { title: 'Especificação de iluminação' },
-            { title: 'Referências de mobiliário e decoração' },
+            { title: 'Referências de mobiliário e decoração', text: 'Com os links de compra de cada item.' },
             { title: 'Memorial descritivo' },
             { title: 'Caderno técnico organizado para execução' },
-            ...(support.measureCheck ? [{ title: 'Conferência das medidas reais depois das chaves' }] : []),
+            ...(support.measureCheck ? [{ title: 'Projeto ajustado às medidas reais que você envia depois das chaves' }] : []),
             { title: `Dúvidas da obra respondidas por ${support.questionsDays} dias após a entrega` },
           ],
         },
@@ -488,14 +539,18 @@ export const services: Record<ServiceSlug, Service> = {
     },
     pricing: {
       kind: 'package',
-      title: 'Um valor para o apartamento inteiro',
-      intro: 'O pacote cobre a configuração mais comum de apartamentos até 60 m².',
+      title: 'R$ 160 por m², o apartamento inteiro',
+      intro: 'Você paga pela área do seu apartamento, até 60 m², com valor mínimo de R$ 6.400 (o equivalente a 40 m²). Coloque a metragem abaixo e veja o seu valor.',
       framing:
-        'Pelo mesmo R$ 250/m², o preço fica fechado para o apartamento todo, com lavanderia e circulação incluídas, e um conceito só do começo ao fim.',
+        'O m² sai bem abaixo dos R$ 250 do projeto por ambiente, com lavanderia e circulação incluídas e um conceito só do começo ao fim.',
+      perM2: 160,
+      minM2: 40,
+      maxM2: 60,
+      installments: 10,
       pre: '10x de',
-      price: 'R$ 1.500',
+      price: 'R$ 960',
       unit: 'até 60 m²',
-      total: 'Total de R$ 15.000',
+      total: 'Total de R$ 9.600 para 60 m²',
       covers: [
         'Sala de estar e jantar integradas',
         'Cozinha',
@@ -527,11 +582,11 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Meu apartamento tem mais de 60 m². Dá para fazer?',
-        a: 'Dá. A referência é R$ 250/m², e apartamentos maiores ou com ambientes extras são orçados à parte. Mande a planta e eu respondo com o valor fechado.',
+        a: 'O apartamento completo vai até 60 m². Num apartamento maior, o projeto por ambiente cobre os cômodos que você quer reformar. Mande a planta e eu indico o melhor caminho.',
       },
       {
         q: 'Meu apartamento é um studio ou tem só um quarto.',
-        a: 'Para um studio, o projeto por ambiente costuma sair mais em conta: são R$ 250/m², então um studio de 30 m² fica em R$ 7.500. Os detalhes estão na página do projeto por ambiente, em Outros serviços, logo acima. Com um quarto só, mande a planta e eu digo qual dos dois compensa mais.',
+        a: 'Atende. O valor mínimo é R$ 6.400, o equivalente a 40 m², então um studio de 30 m² fica em R$ 6.400, com todos os ambientes. Se você só vai mexer na cozinha ou no banheiro, o projeto por ambiente sai mais em conta. Mande a planta e eu digo qual dos dois compensa mais.',
       },
       {
         q: 'Comprei na planta. Já posso começar?',
@@ -539,7 +594,7 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Posso fazer por etapas?',
-        a: 'Pode começar por um ambiente com o projeto por ambiente. Por m² o valor é o mesmo. A diferença é que o preço fica fechado para o apartamento todo, com lavanderia e circulação incluídas, e todos os ambientes seguem um conceito só.',
+        a: 'Pode começar por um ambiente com o projeto por ambiente, a partir de R$ 250/m². No apartamento completo o m² sai por R$ 160, com lavanderia e circulação incluídas, e todos os ambientes seguem um conceito só.',
       },
       onlineFaq,
       changesFaq,

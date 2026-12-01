@@ -1,57 +1,61 @@
 import Image from 'next/image'
 import { unsplash, waLink } from '@/lib/site'
-import { Check } from 'lucide-react'
+import { X } from 'lucide-react'
 import { WhatsAppIcon } from '../WhatsAppIcon'
 
-// What a project made for small spaces does differently, one line each: the section is a pause
-// between denser ones, so the photo carries it and the text stays short.
-// TODO(owner): confirm the last point (knowing the plantas de lançamento) is true for your practice.
-const points = [
-  'Móvel escolhido pela medida, não pelo catálogo',
-  'Marcenaria que guarda, esconde e se transforma',
-  'Luz que separa ambientes sem levantar parede',
-  'Olho treinado nas plantas de lançamento',
+// The pain section: the mistakes a small home makes visible every day, each marked as a mistake,
+// then the one way out and the action. Short on purpose: the photo of a studio carries the
+// "small home" part, the list carries the urgency.
+const mistakes = [
+  'O sofá comprado que não passa na porta',
+  'A tomada que ficou atrás do armário',
+  'O tapete que some no meio da sala',
+  'A marcenaria refeita depois da obra',
 ]
 
 /**
- * Full-bleed editorial image before the deliverables: the reason to plan a small home, what a
- * project made for small spaces does differently, and one quiet action. Text on the dark left,
- * the photo open on the right.
+ * Full-bleed photo of a studio before the deliverables: what improvising costs in a small home,
+ * and one action. Text on the dark left, the photo open on the right.
  */
 export function Interlude() {
   return (
     <section aria-labelledby="interlude-title" className="relative isolate overflow-hidden bg-ink">
       <Image
-        src={unsplash('1615874959474-d609969a20ed')}
-        alt="Quarto com cama de linho, almofadas laranja, quadros e plantas junto à janela"
+        src={unsplash('1702014857653-dcea938d51f0')}
+        alt="Studio com cama, cozinha compacta e mesa no mesmo ambiente"
         fill
         sizes="100vw"
-        className="-z-10 object-cover opacity-80"
+        className="-z-10 object-cover opacity-90"
       />
-      <div className="absolute inset-0 -z-10 bg-ink/65 md:bg-transparent md:bg-gradient-to-r md:from-ink/85 md:via-ink/50 md:to-transparent" />
+      <div className="absolute inset-0 -z-10 bg-ink/80 md:bg-transparent md:bg-gradient-to-r md:from-ink/95 md:via-ink/75 md:to-ink/10" />
       <div className="container-site flex py-16 md:min-h-[680px] md:items-center md:py-24">
         <div className="max-w-xl text-linen">
-          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-ochre">Por que projetar</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-clay-soft">O custo do improviso</p>
           <h2 id="interlude-title" className="mt-4 font-display text-display">
             Casa pequena não perdoa <em className="italic text-clay-soft">improviso</em>
           </h2>
           <p className="mt-5 max-w-md text-[17px] leading-relaxed text-linen/90">
-            O móvel que não passa na porta, a tomada atrás do armário, o tapete que some na sala. Um
-            projeto decide isso no papel, antes de você gastar.
+            Em 30 ou 40 m², cada erro fica à vista todos os dias. E desfazer custa mais caro do que ter
+            decidido antes.
           </p>
-          <ul className="mt-8 max-w-md divide-y divide-linen/15 border-y border-linen/15">
-            {points.map((p) => (
-              <li key={p} className="flex items-start gap-3 py-3 text-[16px] font-semibold leading-snug">
-                <Check size={18} aria-hidden className="mt-0.5 shrink-0 text-ochre" />
-                {p}
+          <ul className="mt-8 max-w-md space-y-3">
+            {mistakes.map((m) => (
+              <li key={m} className="flex items-center gap-3 text-[16px] font-semibold leading-snug">
+                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-clay">
+                  <X size={14} strokeWidth={3} className="text-linen" />
+                </span>
+                {m}
               </li>
             ))}
           </ul>
+          <p className="mt-8 max-w-md border-l-2 border-clay-soft pl-4 text-[17px] font-semibold leading-snug">
+            Um projeto resolve tudo isso no papel, antes de você gastar.
+          </p>
           <a
             href={waLink('Olá, Beatriz! Vim pelo site e quero decidir meu apartamento no papel antes de gastar. O que eu quero resolver é:')}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-light mt-8 w-full sm:w-auto"
+            className="btn-primary mt-8 w-full sm:w-auto"
             data-placement="interlude"
           >
             <WhatsAppIcon className="h-5 w-5" />

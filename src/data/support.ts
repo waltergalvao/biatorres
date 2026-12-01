@@ -2,13 +2,13 @@
 // Every page (service cards, heroes, the "E se eu quiser mudar algo?" block and the FAQs) reads
 // these values, so the policy only needs changing here.
 //
-// TODO(owner): PROPOSED policy, not yet confirmed by Beatriz. Confirm or change each value:
+// The policy (confirmed by the owner):
 //   - questionsDays: how long questions from the marceneiro / pedreiro are answered for free
 //   - smallChangesDays: how long small adjustments are free (a finish, a measurement, a product
 //     that went out of stock)
 //   - biggerChangesPrice: how bigger changes (redoing a layout, adding a room) are charged
-//   - measureCheck: whether the apartment package includes checking the real measurements after
-//     the keys and adjusting the project to them
+//   - measureCheck: whether the apartment package includes adjusting the project to the real
+//     measurements after the keys (the client measures and sends them; there are no site visits)
 export const support = {
   questionsDays: 90,
   smallChangesDays: 30,
@@ -33,10 +33,9 @@ export type Changes = { lead: string; points: string[] }
 
 export const changesBySlug = {
   consultoria: {
-    lead: 'Depois de receber o PDF, você ainda pode pedir ajustes. A ideia é que a lista de compras funcione de verdade na sua casa.',
+    lead: 'Depois de receber o PDF, você ainda pode pedir ajustes. A ideia é que o layout funcione de verdade na sua casa.',
     points: [
-      `Uma rodada de ajustes no layout e na lista de compras, em até ${support.smallChangesDays} dias depois da entrega.`,
-      'Um produto esgotou? Eu indico outro no mesmo estilo e na mesma faixa de preço.',
+      `Uma rodada de ajustes no layout e na orientação de móveis, em até ${support.smallChangesDays} dias depois da entrega.`,
       'Quer mudar o ambiente todo depois? Vira uma nova consultoria, com o valor da tabela.',
     ],
   },
@@ -45,7 +44,7 @@ export const changesBySlug = {
     lead: approvalLine,
     points: [
       ...(support.measureCheck
-        ? ['Comprou na planta? Quando as chaves chegam, eu confiro as medidas reais e ajusto o projeto a elas, sem custo.']
+        ? ['Comprou na planta? Quando as chaves chegam, você me manda as medidas reais e eu ajusto o projeto a elas, sem custo.']
         : []),
       ...projectPoints,
     ],
@@ -58,11 +57,11 @@ const changesQ = 'Posso pedir ajustes depois de receber o projeto?'
 export const changesFaq = {
   q: changesQ,
   a: `Pode. Pequenos ajustes, como trocar um acabamento ou mudar uma medida, não têm custo por ${support.smallChangesDays} dias depois da entrega, e as dúvidas da obra eu respondo por ${support.questionsDays} dias. Mudanças maiores, como refazer o layout, eu orço antes de começar.${
-    support.measureCheck ? ' No apartamento completo, se você comprou na planta, eu confiro as medidas reais depois das chaves e ajusto o projeto.' : ''
+    support.measureCheck ? ' No apartamento completo, se você comprou na planta, você me manda as medidas reais depois das chaves e eu ajusto o projeto a elas.' : ''
   }`,
 }
 
 export const consultoriaChangesFaq = {
   q: changesQ,
-  a: `Pode. Você tem uma rodada de ajustes no layout e na lista de compras em até ${support.smallChangesDays} dias depois da entrega. Se um produto esgotar, eu indico outro parecido.`,
+  a: `Pode. Você tem uma rodada de ajustes no layout e na orientação de móveis em até ${support.smallChangesDays} dias depois da entrega.`,
 }

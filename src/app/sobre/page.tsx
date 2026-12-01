@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check } from 'lucide-react'
 import { work } from '@/data/work'
 import { aboutLede, aboutStory, aboutSummary, principles } from '@/data/about'
 import { PRIMARY_CTA, waLink } from '@/lib/site'
@@ -12,14 +11,6 @@ import { SectionHeader } from '@/components/sections/SectionHeader'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 
 const i = (n: number) => ({ '--i': n }) as React.CSSProperties
-
-// TODO(owner): confirm these facts (kept from the previous site) and add the CAU registration
-// number. A real registration number is one of the strongest trust signals on this page.
-const credentials = [
-  'Arquiteta e urbanista',
-  'Especialização em design de interiores',
-  'Mais de dez anos em projetos residenciais',
-]
 
 // Profile page: its main entity is Beatriz (the Person node in the root layout).
 const jsonLd = graph(
@@ -49,16 +40,7 @@ export default function SobrePage() {
               {aboutLede}
             </p>
 
-            <ul className="enter mt-8 grid gap-2.5 border-t border-line pt-6 text-[16px] text-ink" style={i(3)}>
-              {credentials.map((c) => (
-                <li key={c} className="flex items-center gap-3">
-                  <Check size={18} aria-hidden className="shrink-0 text-olive" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-
-            <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={i(4)}>
+            <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={i(3)}>
               <a
                 href={waLink('Olá, Beatriz! Li sobre o seu trabalho e quero conversar sobre o meu apartamento.')}
                 target="_blank"
@@ -77,8 +59,8 @@ export default function SobrePage() {
           <div className="lg:col-span-5">
             <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-sand">
               <Image
-                src="/images/beatriz-retrato.jpg"
-                alt="Beatriz Torres, arquiteta, em um apartamento com uma planta e amostras de materiais sobre a mesa"
+                src="/images/beatriz-retrato-2026.jpg"
+                alt="Beatriz Torres, arquiteta, sorrindo, de camisa branca"
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 40vw"
@@ -98,7 +80,8 @@ export default function SobrePage() {
             <h2 id="historia-title" className="mt-4 font-display text-display text-ink">
               É onde o projeto mais faz diferença
             </h2>
-            {/* A real visit, shown as experience, not as a service: no service includes site visits. */}
+            {/* A real photo from past work, shown as experience: every service is online and none
+                includes site visits, so the caption must not suggest she checks the client's obra. */}
             <figure className="mt-10 max-w-sm">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-sand">
                 <Image
@@ -110,7 +93,7 @@ export default function SobrePage() {
                 />
               </div>
               <figcaption className="mt-3 text-[14px] leading-snug text-ink-soft">
-                Conferindo a marcenaria de um projeto. Conhecer a obra é o que deixa o caderno técnico completo.
+                Anos de obra me ensinaram o que precisa estar no desenho para o marceneiro não ter dúvida.
               </figcaption>
             </figure>
           </div>
