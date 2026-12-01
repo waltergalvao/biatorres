@@ -10,7 +10,7 @@
 
 import { EMAIL, SITE_URL, WHATSAPP_NUMBER, serviceLinks } from '@/lib/site'
 import { aboutSummary } from '@/data/about'
-import { services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
+import { areaPriceText, services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
 
 export const SCHEMA_IDS = {
   /** The architecture practice (ProfessionalService / Organization). */
@@ -65,6 +65,7 @@ function priceRange() {
   const all = serviceOrder.flatMap((slug) => {
     const { pricing } = services[slug]
     if (pricing.kind === 'rooms') return pricing.rows.map((row) => brl(row.price))
+    if (pricing.kind === 'area') return [pricing.minimum]
     return [brl(pricing.total ?? pricing.price)]
   })
   const fmt = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`
@@ -236,30 +237,35 @@ export function serviceSchema(slug: ServiceSlug): Thing {
     offers = {
       '@type': 'AggregateOffer',
       priceCurrency: 'BRL',
-      lowPrice: Math.min(...prices, ...(pricing.calculator ? [pricing.calculator.minimum] : [])),
+      lowPrice: Math.min(...prices),
       highPrice: Math.max(...prices),
       offerCount: rows.length,
       offers: rows,
-      // The m² rate is how the price is calculated, not an offer of its own.
-      ...(pricing.calculator
-        ? {
-            priceSpecification: [
-              {
-                '@type': 'UnitPriceSpecification',
-                price: pricing.calculator.perM2,
-                priceCurrency: 'BRL',
-                unitCode: 'MTK',
-                unitText: 'm²',
-              },
-              {
-                '@type': 'PriceSpecification',
-                minPrice: pricing.calculator.minimum,
-                priceCurrency: 'BRL',
-                description: `Valor mínimo por contratação: R$ ${pricing.calculator.minimum.toLocaleString('pt-BR')}`,
-              },
-            ],
-          }
-        : {}),
+    }
+  } else if (pricing.kind === 'area') {
+    // Priced by m² with a per-contract minimum: one offer, with the rate as its price specification.
+    offers = {
+      '@type': 'Offer',
+      name: `${service.name}, por m²`,
+      priceCurrency: 'BRL',
+      url,
+      seller: ref(SCHEMA_IDS.business),
+      description: areaPriceText(pricing),
+      priceSpecification: [
+        {
+          '@type': 'UnitPriceSpecification',
+          price: pricing.perM2,
+          priceCurrency: 'BRL',
+          unitCode: 'MTK',
+          unitText: 'm²',
+        },
+        {
+          '@type': 'PriceSpecification',
+          minPrice: pricing.minimum,
+          priceCurrency: 'BRL',
+          description: `Valor mínimo por contratação: R$ ${pricing.minimum.toLocaleString('pt-BR')}`,
+        },
+      ],
     }
   } else {
     const total = pricing.total ? brl(pricing.total) : brl(pricing.price)

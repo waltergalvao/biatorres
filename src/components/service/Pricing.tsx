@@ -3,7 +3,7 @@ import { ArrowUpRight, Check, Minus } from 'lucide-react'
 import type { Service } from '@/data/services'
 import { unsplash, waLink } from '@/lib/site'
 import { WhatsAppIcon } from '../WhatsAppIcon'
-import { AreaCalculator } from './AreaCalculator'
+import { RoomsCalculator } from './RoomsCalculator'
 
 /** Prices for one service, plus what is not included, so nothing is a surprise later. */
 export function Pricing({ service }: { service: Service }) {
@@ -105,14 +105,13 @@ export function Pricing({ service }: { service: Service }) {
             </div>
           )}
 
-          <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{pricing.foot}</p>
-
-          {/* On mobile the calculator sits right under the table, so "#valores" lands next to it. */}
-          {pricing.kind === 'rooms' && pricing.calculator && (
-            <div className="mt-8 lg:hidden">
-              <AreaCalculator perM2={pricing.calculator.perM2} minimum={pricing.calculator.minimum} />
+          {pricing.kind === 'area' && (
+            <div className="mt-8">
+              <RoomsCalculator perM2={pricing.perM2} minimum={pricing.minimum} discounts={pricing.discounts} />
             </div>
           )}
+
+          <p className="mt-5 text-[15px] leading-relaxed text-ink-soft">{pricing.foot}</p>
 
           <div className="mt-10 rounded-[24px] border border-ink/15 p-6 md:p-7">
             <h3 className="text-[13px] font-semibold uppercase tracking-[0.14em] text-ink-soft">Não está incluso</h3>
@@ -128,21 +127,15 @@ export function Pricing({ service }: { service: Service }) {
         </div>
 
         <div className="flex flex-col gap-6 lg:col-span-5">
-          {pricing.kind === 'rooms' && pricing.calculator ? (
-            <div className="hidden lg:block">
-              <AreaCalculator perM2={pricing.calculator.perM2} minimum={pricing.calculator.minimum} />
-            </div>
-          ) : (
-            <div className="photo-zoom relative hidden overflow-hidden rounded-[28px] lg:block lg:min-h-[420px] lg:flex-1">
-              <Image
-                src={unsplash(service.sideImage.id)}
-                alt={service.sideImage.alt}
-                fill
-                sizes="(max-width: 1024px) 100vw, 40vw"
-                className="object-cover"
-              />
-            </div>
-          )}
+          <div className="photo-zoom relative hidden overflow-hidden rounded-[28px] lg:block lg:min-h-[420px] lg:flex-1">
+            <Image
+              src={unsplash(service.sideImage.id)}
+              alt={service.sideImage.alt}
+              fill
+              sizes="(max-width: 1024px) 100vw, 40vw"
+              className="object-cover"
+            />
+          </div>
           <div className="rounded-[24px] bg-paper p-7">
             <p className="font-display text-[24px] leading-tight text-ink">
               Valor fechado antes de começar

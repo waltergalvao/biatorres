@@ -75,12 +75,3 @@ export const consultoriaPrices: RoomPrice[] = [
   { room: 'Sala integrada', price: 'R$ 650' },
   { room: 'Sala + cozinha', price: 'R$ 750' },
 ]
-
-export const projetoPrices: RoomPrice[] = [
-  { room: 'Quarto', area: 'até 15 m²', price: 'R$ 3.750' },
-  { room: 'Sala de estar', area: 'até 20 m²', price: 'R$ 5.000' },
-  { room: 'Banheiro', area: 'até 6 m²', price: 'R$ 1.500' },
-  { room: 'Cozinha', area: 'até 12 m²', price: 'R$ 3.000' },
-  { room: 'Sala integrada', area: 'até 25 m²', price: 'R$ 6.250' },
-  { room: 'Sala + cozinha', area: 'até 30 m²', price: 'R$ 7.500' },
-]

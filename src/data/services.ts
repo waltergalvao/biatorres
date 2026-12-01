@@ -2,7 +2,7 @@
 // page, so every field here is written for one service and one intent.
 // Prices come from the owner's strategy document. Keep them in sync with src/lib/site.ts.
 
-import { consultoriaPrices, projetoPrices, type RoomPrice } from '@/lib/site'
+import { consultoriaPrices, type RoomPrice } from '@/lib/site'
 import type { DeliverableId } from '@/components/sections/Deliverables'
 import { changesFaq, consultoriaChangesFaq, support, supportLabel } from './support'
 
@@ -12,6 +12,28 @@ export type Step = { title: string; text: string }
 export type Faq = { q: string; a: string }
 export type IncludeItem = { title: string; text?: string; delivers?: string }
 export type IncludeGroup = { title?: string; items: IncludeItem[] }
+
+/** Discount on the whole contract from this many rooms on; the biggest tier reached applies. */
+export type AreaDiscount = { rooms: number; percent: number }
+
+// TODO(owner): placeholder tiers for more than one room in the same projeto por ambiente.
+// Confirm the percentages before merging.
+export const projetoDiscounts: AreaDiscount[] = [
+  { rooms: 2, percent: 10 },
+  { rooms: 3, percent: 15 },
+]
+
+/** "10% com 2 ambientes e 15% com 3 ou mais". */
+export const discountsText = (tiers: AreaDiscount[]) => {
+  const parts = tiers.map((t, i) => `${t.percent}% com ${t.rooms} ${i === tiers.length - 1 ? 'ou mais' : 'ambientes'}`)
+  return parts.length > 1 ? `${parts.slice(0, -1).join(', ')} e ${parts[parts.length - 1]}` : parts.join('')
+}
+
+/** The area price in one sentence, for structured data and llms.txt. */
+export const areaPriceText = (p: { perM2: number; minimum: number; discounts: AreaDiscount[] }) =>
+  `A partir de R$ ${p.perM2.toLocaleString('pt-BR')} por m², com mínimo de R$ ${p.minimum.toLocaleString('pt-BR')} por contratação.${
+    p.discounts.length ? ` Mais de um ambiente no mesmo projeto sai com desconto: ${discountsText(p.discounts)}.` : ''
+  }`
 
 export type Pricing =
   | {
@@ -25,7 +47,18 @@ export type Pricing =
       rowItem: string
       showArea: boolean
       foot: string
-      calculator?: { perM2: number; minimum: number }
+    }
+  | {
+      /** Priced by area: a calculator with one line per room instead of a table. */
+      kind: 'area'
+      title: string
+      intro: string
+      framing: string
+      perM2: number
+      /** Minimum per contract, after the discount. */
+      minimum: number
+      discounts: AreaDiscount[]
+      foot: string
     }
   | {
       kind: 'package'
@@ -334,16 +367,15 @@ export const services: Record<ServiceSlug, Service> = {
       ],
     },
     pricing: {
-      kind: 'rooms',
+      kind: 'area',
       title: 'A partir de R$ 250 por m², com valor fechado',
-      intro: 'Valores de referência para os tamanhos mais comuns. Para outra metragem, use a calculadora.',
+      intro: `Coloque a área de cada ambiente e veja o valor na hora. Mais de um ambiente no mesmo projeto sai com desconto: ${discountsText(projetoDiscounts)}.`,
       framing:
         'Marcenaria refeita é o erro mais caro de uma reforma. O projeto custa uma fração da obra e evita refazer.',
-      rows: projetoPrices,
-      rowItem: 'o projeto de',
-      showArea: true,
+      perM2: 250,
+      minimum: 1500,
+      discounts: projetoDiscounts,
       foot: 'Valor mínimo por contratação: R$ 1.500. O preço final depende da complexidade e do escopo, e eu passo o valor fechado antes de começar.',
-      calculator: { perM2: 250, minimum: 1500 },
     },
     notIncluded: [
       'Gerenciamento e acompanhamento presencial da obra',
@@ -366,8 +398,8 @@ export const services: Record<ServiceSlug, Service> = {
         a: 'A partir de R$ 250 por metro quadrado do ambiente, com mínimo de R$ 1.500 por contratação. Ambientes mais complexos podem ter ajuste, e eu passo o valor fechado antes de começar.',
       },
       {
-        q: 'Meu ambiente é maior que o da tabela. Quanto fica?',
-        a: 'Multiplique a área por R$ 250 para ter a referência. Mande a planta pelo WhatsApp e eu confirmo o valor final.',
+        q: 'Vou fazer mais de um ambiente. Tem desconto?',
+        a: `Tem. Com mais de um ambiente no mesmo projeto, o total sai com desconto: ${discountsText(projetoDiscounts)}. Coloque a área de cada um na calculadora, ou mande a planta pelo WhatsApp e eu confirmo o valor.`,
       },
       {
         q: 'Quantas alterações posso pedir?',
