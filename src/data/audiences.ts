@@ -234,7 +234,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
         'Tomadas e luminárias no lugar errado depois da obra',
       ],
       with: [
-        'Medidas conferidas antes de cada compra',
+        'Compras feitas com as medidas do projeto na mão',
         'Compras planejadas para caber no orçamento',
         'Um conceito que liga todos os ambientes',
         'Elétrica e marcenaria decididas antes da obra',

@@ -470,7 +470,7 @@ export const services: Record<ServiceSlug, Service> = {
     },
     trust: [
       'Até 10 imagens 3D',
-      ...(support.measureCheck ? ['Medidas conferidas depois das chaves'] : ['Plantas técnicas e memorial descritivo']),
+      ...(support.measureCheck ? ['Projeto ajustado às medidas reais depois das chaves'] : ['Plantas técnicas e memorial descritivo']),
       supportLabel,
     ],
     cta: {
@@ -533,7 +533,7 @@ export const services: Record<ServiceSlug, Service> = {
             { title: 'Referências de mobiliário e decoração', text: 'Com os links de compra de cada item.' },
             { title: 'Memorial descritivo' },
             { title: 'Caderno técnico organizado para execução' },
-            ...(support.measureCheck ? [{ title: 'Conferência das medidas reais depois das chaves' }] : []),
+            ...(support.measureCheck ? [{ title: 'Projeto ajustado às medidas reais que você envia depois das chaves' }] : []),
             { title: `Dúvidas da obra respondidas por ${support.questionsDays} dias após a entrega` },
           ],
         },

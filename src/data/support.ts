@@ -7,8 +7,8 @@
 //   - smallChangesDays: how long small adjustments are free (a finish, a measurement, a product
 //     that went out of stock)
 //   - biggerChangesPrice: how bigger changes (redoing a layout, adding a room) are charged
-//   - measureCheck: whether the apartment package includes checking the real measurements after
-//     the keys and adjusting the project to them
+//   - measureCheck: whether the apartment package includes adjusting the project to the real
+//     measurements after the keys (the client measures and sends them; there are no site visits)
 export const support = {
   questionsDays: 90,
   smallChangesDays: 30,
@@ -44,7 +44,7 @@ export const changesBySlug = {
     lead: approvalLine,
     points: [
       ...(support.measureCheck
-        ? ['Comprou na planta? Quando as chaves chegam, eu confiro as medidas reais e ajusto o projeto a elas, sem custo.']
+        ? ['Comprou na planta? Quando as chaves chegam, você me manda as medidas reais e eu ajusto o projeto a elas, sem custo.']
         : []),
       ...projectPoints,
     ],
@@ -57,7 +57,7 @@ const changesQ = 'Posso pedir ajustes depois de receber o projeto?'
 export const changesFaq = {
   q: changesQ,
   a: `Pode. Pequenos ajustes, como trocar um acabamento ou mudar uma medida, não têm custo por ${support.smallChangesDays} dias depois da entrega, e as dúvidas da obra eu respondo por ${support.questionsDays} dias. Mudanças maiores, como refazer o layout, eu orço antes de começar.${
-    support.measureCheck ? ' No apartamento completo, se você comprou na planta, eu confiro as medidas reais depois das chaves e ajusto o projeto.' : ''
+    support.measureCheck ? ' No apartamento completo, se você comprou na planta, você me manda as medidas reais depois das chaves e eu ajusto o projeto a elas.' : ''
   }`,
 }
 
