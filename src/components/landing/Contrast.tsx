@@ -34,7 +34,7 @@ export function Contrast({
           </div>
 
           <div className="rounded-[28px] bg-ink p-7 text-linen md:p-10">
-            <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-ochre">Com projeto</h3>
+            <h3 className="text-[13px] font-semibold uppercase tracking-[0.16em] text-clay-soft">Com projeto</h3>
             <ul className="mt-6 space-y-5">
               {withProject.map((item) => (
                 <li key={item} className="flex gap-4 text-[17px] leading-snug">

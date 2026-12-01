@@ -25,7 +25,7 @@ export function FinalCta({
   return (
     <section aria-labelledby="cta-title" className="bg-linen py-6 md:py-10" data-placement="cta-final">
       <div className="mx-auto max-w-[1440px] px-4 sm:px-6">
-        <div className="relative isolate overflow-hidden rounded-[32px] bg-clay">
+        <div className="relative isolate overflow-hidden rounded-[32px] bg-forest">
           <div className="grid lg:grid-cols-2">
             <div className="cta-align flex flex-col justify-center p-8 text-paper sm:p-12 lg:p-16">
               <p className="text-[13px] font-semibold uppercase tracking-[0.16em] text-paper/90">{eyebrow}</p>

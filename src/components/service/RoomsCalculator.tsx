@@ -85,7 +85,7 @@ export function RoomsCalculator({
 
   return (
     <div className="rounded-[28px] bg-ink p-6 text-linen sm:p-8 md:p-10">
-      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ochre">Calculadora</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-clay-soft">Calculadora</p>
       <p id={`${id}-title`} className="mt-3 font-display text-[26px] leading-tight md:text-[30px]">
         Quais ambientes você vai fazer?
       </p>

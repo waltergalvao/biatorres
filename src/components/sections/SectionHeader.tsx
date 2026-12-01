@@ -16,7 +16,7 @@ export function SectionHeader({
   return (
     <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
       <div className="lg:col-span-7">
-        <p className={`eyebrow ${light ? '!text-ochre' : ''}`}>{eyebrow}</p>
+        <p className={`eyebrow ${light ? '!text-clay-soft' : ''}`}>{eyebrow}</p>
         <h2 id={id} className={`mt-4 font-display text-display ${light ? 'text-linen' : 'text-ink'}`}>
           {title}
         </h2>

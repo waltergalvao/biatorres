@@ -23,7 +23,7 @@ const linkClass = 'inline-flex min-h-[44px] items-center text-[15px] text-mist t
 function Column({ title, links }: { title: string; links: { href: string; label: string }[] }) {
   return (
     <div>
-      <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ochre">{title}</h2>
+      <h2 className="text-[12px] font-semibold uppercase tracking-[0.16em] text-clay-soft">{title}</h2>
       <ul className="mt-3">
         {links.map((link) => (
           <li key={link.href}>

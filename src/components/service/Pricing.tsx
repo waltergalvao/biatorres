@@ -89,7 +89,7 @@ export function Pricing({ service }: { service: Service }) {
               source={service.source}
               ctaLabel={cta.label}
             >
-              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-ochre">Ambientes inclusos</p>
+              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-clay-soft">Ambientes inclusos</p>
               <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {pricing.covers.map((c) => (
                   <li key={c} className="flex gap-3 text-[16px] leading-snug">
@@ -111,7 +111,7 @@ export function Pricing({ service }: { service: Service }) {
                 <span className="text-[17px] text-mist">{pricing.unit}</span>
               </div>
               {pricing.total && <p className="mt-3 text-[15px] text-mist">{pricing.total}</p>}
-              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-ochre">Ambientes inclusos</p>
+              <p className="mt-8 text-[13px] font-semibold uppercase tracking-[0.14em] text-clay-soft">Ambientes inclusos</p>
               <ul className="mt-4 grid gap-x-6 gap-y-3 sm:grid-cols-2">
                 {pricing.covers.map((c) => (
                   <li key={c} className="flex gap-3 text-[16px] leading-snug">

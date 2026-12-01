@@ -41,7 +41,7 @@ export function ServiceLadder() {
               }`}
             >
               {featured && (
-                <span className="absolute -top-3 left-7 rounded-full bg-ochre px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-ink md:left-9">
+                <span className="absolute -top-3 left-7 rounded-full bg-ochre px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] text-ochre-ink md:left-9">
                   Na dúvida, comece aqui
                 </span>
               )}

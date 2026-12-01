@@ -26,7 +26,9 @@ const config: Config = {
         mist: color('mist'),
         clay: { DEFAULT: color('clay'), deep: color('clayDeep'), soft: color('claySoft') },
         olive: color('olive'),
-        ochre: color('ochre'),
+        ochre: { DEFAULT: color('ochre'), deep: color('ochreDeep'), ink: color('ochreInk') },
+        forest: color('forest'),
+        sage: color('sage'),
         whatsapp: color('whatsapp'),
       },
       fontFamily: {

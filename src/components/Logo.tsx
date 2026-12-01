@@ -5,7 +5,7 @@ import { Monogram } from './Monogram'
 export function Logo({ tone = 'dark' }: { tone?: 'dark' | 'light' }) {
   const text = tone === 'dark' ? 'text-ink' : 'text-linen'
   const sub = tone === 'dark' ? 'text-ink-soft' : 'text-mist'
-  const mark = tone === 'dark' ? 'text-clay' : 'text-clay-soft'
+  const mark = tone === 'dark' ? 'text-forest' : 'text-clay-soft'
   return (
     <Link
       href="/"
