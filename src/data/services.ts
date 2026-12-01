@@ -120,7 +120,7 @@ export type Service = {
   deliverables?: DeliverableId[]
   /** Price anchor shown in the hero and the mobile sticky bar. */
   /** `total` is the small print under an installment price (home card). */
-  price: { pre?: string; value: string; unit?: string; note: string; total?: string }
+  price: { pre?: string; value: string; unit?: string; note?: string; total?: string }
   trust: string[]
   cta: { label: string; message: string }
   fit: {
@@ -176,7 +176,6 @@ export const services: Record<ServiceSlug, Service> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'Quarto R$ 450 · Sala + cozinha R$ 750',
     },
     trust: ['100% online, de qualquer cidade', 'Valor fechado antes de começar', 'Aproveita os móveis que você já tem'],
     cta: {
