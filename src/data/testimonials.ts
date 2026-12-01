@@ -27,7 +27,7 @@ export const testimonials: Testimonial[] = [
     audiences: ['primeiro-apartamento', 'studios'],
   },
   {
-    quote: 'A lista de compras com os links me poupou semanas de pesquisa. Comprei quase tudo numa tarde.',
+    quote: 'A lista de compras me poupou semanas de pesquisa. Comprei quase tudo numa tarde.',
     name: 'Cliente de consultoria',
     detail: 'Sala de estar',
     service: 'consultoria',
