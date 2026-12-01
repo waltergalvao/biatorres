@@ -2,7 +2,7 @@ import { MONOGRAM } from '@/components/Monogram'
 import { hex, type ColorName } from '@/design/tokens'
 
 // The BT monogram as an SVG file, built from the same paths and tokens as the site.
-// /marca/monograma.svg → terracotta; ?cor=ink (or any color token) → that color.
+// /marca/monograma.svg → green (clay); ?cor=ink (or any color token) → that color.
 export function GET(request: Request) {
   const cor = new URL(request.url).searchParams.get('cor') ?? 'clay'
   const color = hex[cor as ColorName] ?? hex.clay

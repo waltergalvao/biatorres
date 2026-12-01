@@ -13,8 +13,8 @@ Brand colors and fonts live in one file: [`src/design/tokens.ts`](src/design/tok
 ```ts
 import { hex, colors, fonts } from '@/design/tokens'
 
-hex.clay           // '#A04524'
-colors.clay.role   // 'Ação principal e destaques (terracota)'
+hex.clay           // '#4D5A4F'
+colors.clay.role   // 'Ação principal e destaques (verde sálvia)'
 fonts.display.family // 'Fraunces'
 ```
 

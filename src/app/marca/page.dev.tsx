@@ -47,11 +47,11 @@ export default function BrandPage() {
           </div>
         </div>
         <p className="mt-5 text-[14px] text-ink-soft">
-          Monograma em terracota (<code>text-clay</code>); sobre fundo escuro, <code>text-clay-soft</code>. Em tamanho pequeno use{' '}
+          Monograma em verde (<code>text-clay</code>); sobre fundo escuro, <code>text-clay-soft</code>. Em tamanho pequeno use{' '}
           <code>{'<Monogram weight={1.6} />'}</code> para a linha não sumir.{' '}
-          <a href="/marca/monograma.svg" download className="link-draw text-clay">Baixar SVG (terracota)</a>
+          <a href="/marca/monograma.svg" download className="link-draw text-clay">Baixar SVG (verde)</a>
           {' · '}
-          <a href="/marca/monograma.svg?cor=ink" download className="link-draw text-clay">Baixar SVG (espresso)</a>
+          <a href="/marca/monograma.svg?cor=ink" download className="link-draw text-clay">Baixar SVG (escuro)</a>
         </p>
       </section>
 
