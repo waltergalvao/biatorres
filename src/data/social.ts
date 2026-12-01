@@ -56,7 +56,7 @@ export const socialPosts: SocialPost[] = [
     image: s['apartamento-completo'].hero.image,
     imageAlt: s['apartamento-completo'].hero.imageAlt,
     price: {
-      pre: '10x de',
+      pre: 'A partir de 10x de',
       value: s['apartamento-completo'].price.value,
       unit: 'R$ 160 por m�',
       highlight: { label: 'Para apês de até', value: '60 m²' },

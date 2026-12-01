@@ -35,6 +35,19 @@ export const areaPriceText = (p: { perM2: number; minimum: number; discounts: Ar
     p.discounts.length ? ` Mais de um ambiente no mesmo projeto sai com desconto: ${discountsText(p.discounts)}.` : ''
   }`
 
+/**
+ * A package priced by area in one sentence, for structured data and llms.txt:
+ * "R$ 160 por m², até 60 m², de R$ 6.400 (mínimo, 40 m²) a R$ 9.600, em até 10x."
+ */
+export const packageAreaText = (p: { perM2: number; minM2?: number; maxM2?: number; installments?: number }) => {
+  const brl = (n: number) => `R$ ${n.toLocaleString('pt-BR')}`
+  const range =
+    p.minM2 && p.maxM2
+      ? `, de ${brl(p.perM2 * p.minM2)} (mínimo, ${p.minM2} m²) a ${brl(p.perM2 * p.maxM2)}`
+      : ''
+  return `${brl(p.perM2)} por m²${p.maxM2 ? `, até ${p.maxM2} m²` : ''}${range}${p.installments ? `, em até ${p.installments}x` : ''}.`
+}
+
 export type Pricing =
   | {
       kind: 'rooms'
@@ -67,7 +80,9 @@ export type Pricing =
       framing: string
       /** When the package is priced by area: the rate, so structured data can state it. */
       perM2?: number
-      /** With perM2: the largest area sold and the number of installments, for the area quote. */
+      /** With perM2: the area charged at least (smaller homes pay this), the largest area sold and
+       * the number of installments, for the area quote. */
+      minM2?: number
       maxM2?: number
       installments?: number
       pre?: string
@@ -127,7 +142,7 @@ export type Service = {
 // the 10x for the apartment is com ou sem juros (and by which method).
 const paymentFaq: Faq = {
   q: 'Como é o pagamento?',
-  a: 'Pagamento do apartamento completo: em até 10x (num apê de 60 m², 10x de R$ 960). Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+  a: 'Pagamento do apartamento completo: em até 10x, de 10x de R$ 640 a 10x de R$ 960, conforme a área. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
 }
 
 const onlineFaq: Faq = {
@@ -448,11 +463,10 @@ export const services: Record<ServiceSlug, Service> = {
     },
     heroSecondary: { href: '#valores', label: 'Ver o que o pacote cobre' },
     price: {
-      pre: '10x de',
-      value: 'R$ 960',
-      unit: 'até 60 m²',
-      note: 'R$ 160 por m²: total de R$ 9.600 para 60 m², R$ 7.200 para 45 m²',
-      total: 'Total de R$ 9.600 para 60 m²',
+      pre: 'a partir de 10x de',
+      value: 'R$ 640',
+      note: 'R$ 160 por m², até 60 m². Valor mínimo de R$ 6.400, o equivalente a 40 m²',
+      total: 'Total a partir de R$ 6.400',
     },
     trust: [
       'Até 10 imagens 3D',
@@ -528,10 +542,11 @@ export const services: Record<ServiceSlug, Service> = {
     pricing: {
       kind: 'package',
       title: 'R$ 160 por m², o apartamento inteiro',
-      intro: 'Você paga pela área do seu apartamento, até 60 m². Coloque a metragem abaixo e veja o seu valor.',
+      intro: 'Você paga pela área do seu apartamento, até 60 m², com valor mínimo de R$ 6.400 (o equivalente a 40 m²). Coloque a metragem abaixo e veja o seu valor.',
       framing:
         'O m² sai bem abaixo dos R$ 250 do projeto por ambiente, com lavanderia e circulação incluídas e um conceito só do começo ao fim.',
       perM2: 160,
+      minM2: 40,
       maxM2: 60,
       installments: 10,
       pre: '10x de',
@@ -573,7 +588,7 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Meu apartamento é um studio ou tem só um quarto.',
-        a: 'Atende. São R$ 160/m², então um studio de 30 m² fica em R$ 4.800, com todos os ambientes. Se você só vai mexer na cozinha ou no banheiro, o projeto por ambiente sai mais em conta. Mande a planta e eu digo qual dos dois compensa mais.',
+        a: 'Atende. O valor mínimo é R$ 6.400, o equivalente a 40 m², então um studio de 30 m² fica em R$ 6.400, com todos os ambientes. Se você só vai mexer na cozinha ou no banheiro, o projeto por ambiente sai mais em conta. Mande a planta e eu digo qual dos dois compensa mais.',
       },
       {
         q: 'Comprei na planta. Já posso começar?',

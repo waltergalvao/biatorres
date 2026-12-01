@@ -8,7 +8,7 @@
 import { aboutStory, aboutSummary, principles } from '@/data/about'
 import { audienceHref, audienceOrder, audiences, type Audience } from '@/data/audiences'
 import { generalFaq, generalProcess } from '@/data/general'
-import { areaPriceText, serviceHref, serviceOrder, services, type Faq, type Service } from '@/data/services'
+import { areaPriceText, packageAreaText, serviceHref, serviceOrder, services, type Faq, type Service } from '@/data/services'
 import { changesBySlug, support } from '@/data/support'
 import { articleMarkdownPath, articlePath, getAllArticles } from '@/lib/blog/articles'
 import { getArticleMarkdown } from '@/lib/blog/markdown'
@@ -51,7 +51,8 @@ function pricingSummary(s: Service) {
     return `${priceLine(s.price)}. ${rows}.`
   }
   if (p.kind === 'area') return areaPriceText(p)
-  return `${p.perM2 ? `R$ ${p.perM2.toLocaleString('pt-BR')} por m²; ` : ''}${priceLine(s.price)}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre: ${p.covers.join(', ')}.`
+  if (p.perM2) return `${packageAreaText({ ...p, perM2: p.perM2 })} Cobre: ${p.covers.join(', ')}.`
+  return `${priceLine(s.price)}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre: ${p.covers.join(', ')}.`
 }
 
 function serviceSummary(s: Service) {

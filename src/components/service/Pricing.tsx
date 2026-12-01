@@ -83,6 +83,7 @@ export function Pricing({ service }: { service: Service }) {
           {pricing.kind === 'package' && pricing.perM2 && pricing.maxM2 && pricing.installments && (
             <AreaQuote
               perM2={pricing.perM2}
+              minM2={pricing.minM2 ?? 0}
               maxM2={pricing.maxM2}
               installments={pricing.installments}
               source={service.source}

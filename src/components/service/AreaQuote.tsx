@@ -13,10 +13,12 @@ const area = (n: number) => `${n.toLocaleString('pt-BR', { maximumFractionDigits
 /**
  * Price card for a package priced by area (the apartamento completo): the visitor types the
  * apartment's area and sees the total and the installment for it, up to the largest area sold.
+ * Below `minM2` the price is that of `minM2` (the minimum), and the card says so.
  * `children` is what the package covers, rendered between the price and the action.
  */
 export function AreaQuote({
   perM2,
+  minM2,
   maxM2,
   installments,
   source,
@@ -24,6 +26,7 @@ export function AreaQuote({
   children,
 }: {
   perM2: number
+  minM2: number
   maxM2: number
   installments: number
   /** Completes "Vim pela página ..." in the WhatsApp message. */
@@ -32,19 +35,20 @@ export function AreaQuote({
   children: ReactNode
 }) {
   const id = useId()
-  const [value, setValue] = useState(String(maxM2))
+  const [value, setValue] = useState(String(minM2))
 
   const m2 = Math.max(0, Number(value.replace(',', '.')) || 0)
   const valid = m2 > 0
   const tooBig = m2 > maxM2
-  const total = Math.round(m2 * perM2)
+  const hitMinimum = m2 < minM2
+  const total = Math.round(Math.max(m2, minM2) * perM2)
   const installment = Math.round((total / installments) * 100) / 100
 
   const message = !valid
     ? `Olá, Beatriz! Vim pela página ${source} e quero o projeto do meu apartamento. Ele tem (m²): `
     : tooBig
       ? `Olá, Beatriz! Vim pela página ${source}. Meu apartamento tem ${area(m2)}. Como seguimos?`
-      : `Olá, Beatriz! Vim pela página ${source}. Meu apartamento tem ${area(m2)}: total de ${brl(total)}, em ${installments}x de ${brl(installment)}. Como seguimos?`
+      : `Olá, Beatriz! Vim pela página ${source}. Meu apartamento tem ${area(m2)}: ${hitMinimum ? 'valor mínimo' : 'total'} de ${brl(total)}, em ${installments}x de ${brl(installment)}. Como seguimos?`
 
   return (
     <div className="mt-8 rounded-[28px] bg-ink p-7 text-linen md:p-10">
@@ -96,7 +100,9 @@ export function AreaQuote({
               </span>
             </p>
             <p className="mt-3 text-[15px] text-mist tabular">
-              Total de {brl(total)} para {area(m2)}
+              {hitMinimum
+                ? `Total de ${brl(total)}: valor mínimo, o equivalente a ${area(minM2)}`
+                : `Total de ${brl(total)} para ${area(m2)}`}
             </p>
           </>
         )}

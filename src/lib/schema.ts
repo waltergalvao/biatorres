@@ -10,7 +10,7 @@
 
 import { EMAIL, SITE_URL, WHATSAPP_NUMBER, serviceLinks } from '@/lib/site'
 import { aboutSummary } from '@/data/about'
-import { areaPriceText, services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
+import { areaPriceText, packageAreaText, services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
 
 export const SCHEMA_IDS = {
   /** The architecture practice (ProfessionalService / Organization). */
@@ -273,14 +273,13 @@ export function serviceSchema(slug: ServiceSlug): Thing {
   } else if (pricing.perM2) {
     // Priced by area up to a cap: the rate, and the total at the cap as the maximum.
     const max = pricing.total ? brl(pricing.total) : brl(pricing.price)
-    const total = pricing.total ? `${pricing.total.charAt(0).toLowerCase()}${pricing.total.slice(1)}, em ` : ''
     offers = {
       '@type': 'Offer',
       name: `${service.name} ${pricing.unit}`,
       priceCurrency: 'BRL',
       url,
       seller: ref(SCHEMA_IDS.business),
-      description: `R$ ${pricing.perM2.toLocaleString('pt-BR')} por m², ${pricing.unit} (${total}${pricing.pre ? `${pricing.pre} ` : ''}${pricing.price}). Inclui: ${pricing.covers.join(', ')}.`,
+      description: `${packageAreaText({ ...pricing, perM2: pricing.perM2 })} Inclui: ${pricing.covers.join(', ')}.`,
       priceSpecification: [
         {
           '@type': 'UnitPriceSpecification',
@@ -289,7 +288,12 @@ export function serviceSchema(slug: ServiceSlug): Thing {
           unitCode: 'MTK',
           unitText: 'm²',
         },
-        { '@type': 'PriceSpecification', maxPrice: max, priceCurrency: 'BRL' },
+        {
+          '@type': 'PriceSpecification',
+          ...(pricing.minM2 ? { minPrice: pricing.perM2 * pricing.minM2 } : {}),
+          maxPrice: max,
+          priceCurrency: 'BRL',
+        },
       ],
     }
   } else {
