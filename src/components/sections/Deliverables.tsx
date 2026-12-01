@@ -43,7 +43,8 @@ const pieces: { id: DeliverableId; title: string; text: string; in: string; img:
 
 /**
  * Sample deliverables: what a client actually receives. Stands in for a portfolio.
- * `only` limits the pieces to what one service delivers; without it, all four show.
+ * `only` limits the pieces to what one service delivers (and hides the "which services" label);
+ * without it, all four show.
  */
 export function Deliverables({ className = '', only }: { className?: string; only?: DeliverableId[] }) {
   const shown = only ? pieces.filter((p) => only.includes(p.id)) : pieces
@@ -78,9 +79,12 @@ export function Deliverables({ className = '', only }: { className?: string; onl
               </div>
               <h3 className="mt-4 font-display text-[19px] leading-tight text-ink sm:mt-5 sm:text-[22px]">{p.title}</h3>
               <p className="mt-2 text-[14px] leading-relaxed text-ink-soft sm:text-[15px]">{p.text}</p>
-              <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-olive sm:text-[13px] sm:tracking-[0.12em]">
-                {p.in}
-              </p>
+              {/* Which services include it: only useful where all services' pieces show together. */}
+              {!only && (
+                <p className="mt-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-olive sm:text-[13px] sm:tracking-[0.12em]">
+                  {p.in}
+                </p>
+              )}
             </li>
           ))}
         </ul>
