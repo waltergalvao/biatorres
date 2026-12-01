@@ -100,7 +100,7 @@
   }
 
   .btn-primary {
-    @apply btn bg-clay text-paper shadow-[0_1px_0_rgb(var(--color-ink)/0.12)] hover:bg-clay-deep hover:shadow-[0_8px_20px_-10px_rgb(var(--color-clay-deep)/0.7)];
+    @apply btn bg-ochre text-ochre-ink shadow-[0_1px_0_rgb(var(--color-ink)/0.12)] hover:bg-ochre-deep hover:shadow-[0_8px_20px_-10px_rgb(var(--color-ochre-deep)/0.7)];
   }
 
   .btn-outline {

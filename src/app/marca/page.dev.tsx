@@ -18,7 +18,7 @@ const typeScale = [
 ]
 
 /** Light text on these swatches; dark text on the rest. */
-const darkSwatches: ColorName[] = ['ink', 'inkSoft', 'clay', 'clayDeep', 'olive', 'whatsapp']
+const darkSwatches: ColorName[] = ['ink', 'inkSoft', 'clay', 'clayDeep', 'forest', 'sage', 'olive', 'whatsapp']
 
 export default function BrandPage() {
   return (
@@ -34,7 +34,7 @@ export default function BrandPage() {
         <h2 id="logo" className="font-display text-display-sm text-ink">Logo</h2>
         <div className="mt-8 grid gap-5 md:grid-cols-3">
           <div className="flex h-64 items-center justify-center rounded-[20px] border border-line bg-paper">
-            <Monogram className="h-40 w-auto text-clay" title="Monograma BT" />
+            <Monogram className="h-40 w-auto text-forest" title="Monograma BT" />
           </div>
           <div className="flex h-64 items-center justify-center rounded-[20px] bg-ink">
             <Monogram className="h-40 w-auto text-clay-soft" title="Monograma BT sobre fundo escuro" />
@@ -47,11 +47,11 @@ export default function BrandPage() {
           </div>
         </div>
         <p className="mt-5 text-[14px] text-ink-soft">
-          Monograma em terracota (<code>text-clay</code>); sobre fundo escuro, <code>text-clay-soft</code>. Em tamanho pequeno use{' '}
+          Monograma em verde (<code>text-forest</code>); sobre fundo escuro, em ouro claro (<code>text-clay-soft</code>). Em tamanho pequeno use{' '}
           <code>{'<Monogram weight={1.6} />'}</code> para a linha não sumir.{' '}
-          <a href="/marca/monograma.svg" download className="link-draw text-clay">Baixar SVG (terracota)</a>
+          <a href="/marca/monograma.svg" download className="link-draw text-clay">Baixar SVG (verde)</a>
           {' · '}
-          <a href="/marca/monograma.svg?cor=ink" download className="link-draw text-clay">Baixar SVG (espresso)</a>
+          <a href="/marca/monograma.svg?cor=ink" download className="link-draw text-clay">Baixar SVG (escuro)</a>
         </p>
       </section>
 

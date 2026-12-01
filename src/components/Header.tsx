@@ -381,7 +381,7 @@ function PreviewPanel({ links, previews }: { links: NavLink[]; previews: Record<
           )
         })}
         <div className="absolute inset-x-3 bottom-3 rounded-xl bg-ink/85 p-4 text-linen backdrop-blur-sm">
-          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-ochre">{current.kicker}</p>
+          <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-clay-soft">{current.kicker}</p>
           <p className="mt-1 font-display text-[18px] leading-tight">{current.caption}</p>
         </div>
       </Link>

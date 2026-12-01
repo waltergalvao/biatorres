@@ -41,7 +41,7 @@ export function Packages({ title, lede, items }: { title: string; lede: string; 
                       {p.badge && (
                         <span
                           className={`rounded-full px-3 py-1 text-[12px] font-semibold uppercase tracking-[0.12em] ${
-                            featured ? 'bg-ochre text-ink' : 'bg-sand text-ink'
+                            featured ? 'bg-ochre text-ochre-ink' : 'bg-sand text-ink'
                           }`}
                         >
                           {p.badge}

@@ -3,16 +3,22 @@
  *
  * This file is the single source of truth for the brand. Change a value here and it changes
  * everywhere:
- * - the website: Tailwind writes each color as a CSS variable on :root (`--color-clay: 160 69 36`)
+ * - the website: Tailwind writes each color as a CSS variable on :root (`--color-clay: 122 91 26`)
  *   and every utility (`bg-clay`, `text-ink/70`, `border-line`…) reads that variable;
  * - anything that needs real values instead of CSS (social media images with next/og or Satori,
  *   Figma, Canva brand kits, e-mail templates): import from here and use the hex values.
  *
  * Keep this file free of imports: tailwind.config.ts loads it at build time.
  *
- * Contrast (WCAG, all AA for body text): ink on linen 13.7:1 · ink-soft on linen 7.2:1 ·
- * ink-soft on sand 6.2:1 · clay on linen 5.4:1 · clay on sand 4.6:1 · paper on clay 5.9:1 ·
- * ochre on ink 5.8:1 · mist on ink 8.5:1 · olive on linen 5.6:1 · white on whatsapp 5.3:1.
+ * Palette: green is the brand (forest, sage, ink), gold is the action color (ochre buttons).
+ * Token names clay / clay-deep / clay-soft come from the old terracotta palette; they now hold
+ * the dark gold for text accents on light backgrounds and the light gold for dark ones.
+ *
+ * Contrast (WCAG, all AA for body text): ink on linen 13.3:1 · ink-soft on linen 6.3:1 ·
+ * ink-soft on sand 5.6:1 · clay on linen 5.4:1 · clay on sand 4.8:1 · paper on clay 5.9:1 ·
+ * ochre-ink on ochre 5.4:1 (on ochre-deep 4.8:1) · ochre on ink 5.6:1 · clay-soft on ink 9.4:1 ·
+ * mist on ink 8.8:1 · paper on forest 8.1:1 · olive on linen 5.7:1 · olive on sand 5.0:1 ·
+ * white on whatsapp 5.3:1.
  * Check these again if you change a color.
  */
 
@@ -28,19 +34,23 @@ export type ColorToken = {
  * the Tailwind class `bg-clay-deep`.
  */
 export const colors = {
-  linen: { hex: '#F4EDE3', role: 'Fundo da página' },
-  paper: { hex: '#FBF8F3', role: 'Cartões e superfícies elevadas' },
-  sand: { hex: '#E8DCCB', role: 'Fundo de seção alternada' },
-  sandDeep: { hex: '#DCCBB4', role: 'Areia mais escura, para contraste sobre sand' },
-  line: { hex: '#D6C6B1', role: 'Linhas finas e bordas (decorativas)' },
-  ink: { hex: '#2B201A', role: 'Texto principal e faixas escuras (espresso)' },
-  inkSoft: { hex: '#5C4A3F', role: 'Texto secundário' },
-  mist: { hex: '#CDBBA8', role: 'Texto secundário sobre fundo escuro' },
-  clay: { hex: '#A04524', role: 'Ação principal e destaques (terracota)' },
-  clayDeep: { hex: '#7E3519', role: 'Hover e pressionado da ação principal' },
-  claySoft: { hex: '#E9C9B0', role: 'Tons claros de terracota; destaque sobre fundo escuro' },
-  olive: { hex: '#5E6136', role: 'Acento secundário' },
-  ochre: { hex: '#C89234', role: 'Selos e destaques sobre fundo escuro' },
+  linen: { hex: '#F3EEE5', role: 'Fundo da página' },
+  paper: { hex: '#FAF8F3', role: 'Cartões e superfícies elevadas' },
+  sand: { hex: '#E6E0D2', role: 'Fundo de seção alternada' },
+  sandDeep: { hex: '#D8D0BE', role: 'Areia mais escura, para contraste sobre sand' },
+  line: { hex: '#D3CBB9', role: 'Linhas finas e bordas (decorativas)' },
+  ink: { hex: '#1F2721', role: 'Texto principal e faixas escuras (verde quase preto)' },
+  inkSoft: { hex: '#59564E', role: 'Texto secundário (taupe, para não se confundir com o verde)' },
+  mist: { hex: '#BCC7BD', role: 'Texto secundário sobre fundo escuro' },
+  clay: { hex: '#7A5B1A', role: 'Destaques em texto sobre fundo claro (ouro escuro, para contraste AA)' },
+  clayDeep: { hex: '#6A4F16', role: 'Hover dos destaques em texto' },
+  claySoft: { hex: '#E3C88E', role: 'Ouro claro; monograma e destaque sobre fundo escuro' },
+  forest: { hex: '#3F5042', role: 'Verde da marca: monograma, faixa de chamada final' },
+  sage: { hex: '#4D5A4F', role: 'Verde da marca, tom mais suave' },
+  olive: { hex: '#635F30', role: 'Acento secundário (musgo)' },
+  ochre: { hex: '#C89234', role: 'Botão principal (texto ink) e destaques sobre fundo escuro' },
+  ochreDeep: { hex: '#BC8A2E', role: 'Hover do botão principal' },
+  ochreInk: { hex: '#352406', role: 'Texto sobre ochre (ouro bem escuro): 5.4:1, no hover 4.8:1' },
   whatsapp: { hex: '#1F7A4D', role: 'Ícone e botão do WhatsApp (verde escurecido para contraste AA)' },
 } satisfies Record<string, ColorToken>
 
@@ -63,7 +73,7 @@ export const fonts = {
 /** `clayDeep` → `clay-deep` */
 export const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
-/** `#A04524` → `160 69 36`, the format Tailwind needs to apply opacity (`bg-clay/40`). */
+/** `#7A5B1A` → `122 91 26`, the format Tailwind needs to apply opacity (`bg-clay/40`). */
 export function rgbChannels(hex: string) {
   const n = parseInt(hex.replace('#', ''), 16)
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
@@ -79,7 +89,7 @@ export function colorVariables(): Record<string, string> {
   )
 }
 
-/** Plain hex map, e.g. for next/og: `hex.clay` → `#A04524`. */
+/** Plain hex map, e.g. for next/og: `hex.clay` → `#7A5B1A`. */
 export const hex = Object.fromEntries(Object.entries(colors).map(([name, c]) => [name, c.hex])) as Record<
   ColorName,
   string

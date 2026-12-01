@@ -36,7 +36,7 @@ export function TableOfContents({ sections }: { sections: Section[] }) {
 export function ArticleCta({ message, placement, compact = false }: { message: string; placement: string; compact?: boolean }) {
   return (
     <div className="rounded-[24px] bg-ink p-6 text-linen md:p-7" data-placement={placement}>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-ochre">Projeto de interiores</p>
+      <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-clay-soft">Projeto de interiores</p>
       <p className="mt-3 font-display text-[22px] leading-tight">Quer ajuda com o seu apartamento?</p>
       {!compact && (
         <p className="mt-3 text-[15px] leading-relaxed text-mist">

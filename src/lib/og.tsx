@@ -67,7 +67,7 @@ export const unsplashPhoto = (id: string) => fetchPhoto(`${unsplash(id)}?w=1200&
  */
 export function MonogramSvg({
   height,
-  color = hex.clay,
+  color = hex.forest,
   strokeWidth = MONOGRAM.strokeWidth,
   weight,
 }: {
