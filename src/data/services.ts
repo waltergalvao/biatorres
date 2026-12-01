@@ -237,8 +237,8 @@ export const services: Record<ServiceSlug, Service> = {
       foot: 'Mais de um ambiente? Os valores se somam. Mande a planta e eu confirmo o total.',
     },
     notIncluded: [
-      'Imagens 3D e detalhamento técnico para obra (estão no projeto por ambiente)',
-      'Seleção de produtos e links de compra (estão no projeto por ambiente e no apartamento completo)',
+      'Imagens 3D e detalhamento técnico para obra',
+      'Seleção de produtos e links de compra',
       'Compras, montagem e visitas presenciais',
       'Projetos de marcenaria, elétrica ou hidráulica',
     ],
