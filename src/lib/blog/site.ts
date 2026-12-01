@@ -21,7 +21,7 @@ export const AUTHOR = {
   role: JOB_TITLE,
   /** Profile page. Article bylines link here with rel="author". */
   path: '/sobre',
-  avatar: '/images/beatriz-avatar.jpg',
+  avatar: '/images/beatriz-avatar-2026.jpg',
   /** "Quem escreve" box at the end of each article (and in the Markdown version). */
   bio: aboutSummary,
 } as const

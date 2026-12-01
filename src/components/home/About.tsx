@@ -27,8 +27,8 @@ export function About() {
         <div className="lg:col-span-5">
           <div className="relative aspect-[4/5] overflow-hidden rounded-[28px] bg-sand">
             <Image
-              src="/images/beatriz-retrato.jpg"
-              alt="Beatriz Torres, arquiteta, em um apartamento com uma planta e amostras de materiais sobre a mesa"
+              src="/images/beatriz-retrato-2026.jpg"
+              alt="Beatriz Torres, arquiteta, sorrindo, de camisa branca"
               fill
               sizes="(max-width: 1024px) 100vw, 40vw"
               className="object-cover"

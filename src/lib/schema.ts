@@ -32,7 +32,7 @@ export const BUSINESS_DESCRIPTION =
 export const PHONE = `+${WHATSAPP_NUMBER}`
 /** Square PNG logo (src/app/logo.png/route.tsx). */
 export const LOGO_PATH = '/logo.png'
-export const PORTRAIT_PATH = '/images/beatriz-retrato.jpg'
+export const PORTRAIT_PATH = '/images/beatriz-retrato-2026.jpg'
 
 const KNOWS_ABOUT = [
   'Projeto de interiores',

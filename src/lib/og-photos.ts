@@ -6,7 +6,7 @@
 
 import { fetchPhoto } from './og'
 
-/** Beatriz's portrait (public/images/beatriz-retrato.jpg). */
+/** Beatriz's portrait (public/images/beatriz-retrato-2026.jpg). */
 export const portraitPhoto = () => fetchPhoto(new URL('./og-photos/beatriz-retrato.jpg', import.meta.url))
 
 /** Beatriz at a site visit (public/images/beatriz-obra.jpg). */
