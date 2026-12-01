@@ -465,7 +465,7 @@ export const services: Record<ServiceSlug, Service> = {
     price: {
       pre: 'a partir de 10x de',
       value: 'R$ 640',
-      note: 'R$ 160 por m²',
+      note: 'O valor final depende da complexidade do apartamento e sai fechado antes de começar.',
       total: 'Total a partir de R$ 6.400',
     },
     trust: [
