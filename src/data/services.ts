@@ -250,7 +250,7 @@ export const services: Record<ServiceSlug, Service> = {
     seo: {
       title: 'Projeto de interiores por ambiente com 3D',
       description:
-        'Projeto de cozinha, banheiro, quarto ou sala com imagens 3D, marcenaria detalhada e caderno técnico para a obra. R$ 250/m², banheiro até 6 m² por R$ 1.500.',
+        'Projeto de cozinha, banheiro, quarto ou sala com imagens 3D, marcenaria detalhada e caderno técnico para a obra. A partir de R$ 250/m².',
     },
     hero: {
       eyebrow: 'Projeto completo por ambiente',
@@ -263,9 +263,10 @@ export const services: Record<ServiceSlug, Service> = {
     },
     heroSecondary: { href: '#valores', label: 'Calcule o valor do seu ambiente' },
     price: {
+      pre: 'a partir de',
       value: 'R$ 250',
       unit: 'por m²',
-      note: 'Banheiro até 6 m² R$ 1.500 · Cozinha até 12 m² R$ 3.000',
+      note: 'O valor final depende da complexidade do ambiente e sai fechado antes de começar.',
     },
     trust: ['Imagens 3D antes de gastar com obra', 'Caderno técnico para marceneiro e pedreiro', `Ajustes por etapa e ${supportLabel.toLowerCase()}`],
     cta: {
