@@ -49,7 +49,7 @@ export function Hero() {
 
           <div className="enter mt-6 flex items-center gap-3" style={i(4)}>
             <Image
-              src="/images/beatriz-avatar-2026.jpg"
+              src="/images/beatriz-avatar.jpg"
               alt=""
               width={48}
               height={48}
