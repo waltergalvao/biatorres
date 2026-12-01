@@ -58,7 +58,7 @@ export const socialPosts: SocialPost[] = [
     price: {
       pre: '10x de',
       value: s['apartamento-completo'].price.value,
-      unit: 'pelo apartamento inteiro',
+      unit: 'R$ 160 por m�',
       highlight: { label: 'Para apês de até', value: '60 m²' },
     },
     features: ['Um conceito só, do início ao fim', 'Até 10 imagens 3D', 'Pronto antes das chaves', 'Memorial e caderno técnico'],

@@ -33,7 +33,7 @@ export const generalFaq: Faq[] = [
   },
   {
     q: 'Quanto custa?',
-    a: 'Consultoria online: de R$ 450 (quarto) a R$ 750 (sala + cozinha), por ambiente. Projeto por ambiente: a partir de R$ 250 por m², com mínimo de R$ 1.500. Apartamento completo até 60 m²: 10x de R$ 1.500 (R$ 15.000 no total). Antes de começar, eu mando a proposta por escrito com o valor fechado.',
+    a: 'Consultoria online: de R$ 450 (quarto) a R$ 750 (sala + cozinha), por ambiente. Projeto por ambiente: a partir de R$ 250 por m², com mínimo de R$ 1.500. Apartamento completo: R$ 160 por m², até 60 m² (60 m² dá R$ 9.600, em 10x de R$ 960). Antes de começar, eu mando a proposta por escrito com o valor fechado.',
   },
   {
     q: 'A loja de planejados faz o projeto de graça. Por que pagar?',
@@ -51,6 +51,6 @@ export const generalFaq: Faq[] = [
   {
     // TODO(owner): confirm the terms for consultoria and projeto por ambiente, and if the 10x has juros.
     q: 'Como é o pagamento?',
-    a: 'Pagamento do apartamento completo: em até 10x de R$ 1.500. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+    a: 'Pagamento do apartamento completo: em até 10x (num apê de 60 m², 10x de R$ 960). Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
   },
 ]

@@ -16,8 +16,9 @@ type Row = { key: number; type: RoomType; value: string }
 
 /** More rooms than this is the apartamento completo. */
 const MAX_ROOMS = 4
-/** From this total area the apartamento completo is worth a look. */
-const MULTI_ROOM_M2 = 35
+/** From this many rooms, or this total area, the apartamento completo (R$ 160/m²) is worth a look. */
+const MULTI_ROOMS = 3
+const MULTI_ROOM_M2 = 25
 
 /** The discount for a number of rooms: the biggest tier that number reaches. */
 const discountFor = (rooms: number, tiers: AreaDiscount[]) =>
@@ -220,9 +221,12 @@ export function RoomsCalculator({
         )}
       </div>
 
-      {valid && (totalM2 >= MULTI_ROOM_M2 || rows.length >= MAX_ROOMS) && (
+      {valid && (totalM2 >= MULTI_ROOM_M2 || rows.length >= MULTI_ROOMS) && (
         <div className="mt-5 rounded-2xl bg-linen/10 p-4 text-[14px] leading-snug text-mist">
-          <p>Vai projetar o apartamento inteiro? O apartamento completo cobre até 60 m² em 10x de R$ 1.500.</p>
+          <p>
+            Vai projetar o apartamento inteiro? No apartamento completo o m² sai por R$ 160, com todos os ambientes
+            inclusos, até 60 m².
+          </p>
           <Link
             href="/servicos/apartamento-completo"
             className="link-draw -mb-2.5 mt-0.5 bg-origin-content py-2.5 text-[14px] text-linen"

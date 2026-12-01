@@ -61,7 +61,7 @@ export type Audience = {
 // the 10x for the apartment is com ou sem juros (and by which method).
 const paymentFaq: Faq = {
   q: 'Como é o pagamento?',
-  a: 'Pagamento do apartamento completo: em até 10x de R$ 1.500. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+  a: 'Pagamento do apartamento completo: em até 10x (num apê de 60 m², 10x de R$ 960). Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
 }
 
 export const audiences: Record<AudienceSlug, Audience> = {
@@ -97,7 +97,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'Studio de 30 m² com projeto e 3D: a partir de R$ 7.500 · Apartamento até 60 m²: 10x de R$ 1.500',
+      note: 'Studio de 30 m² com projeto e 3D: a partir de R$ 7.500 · Apartamento completo: R$ 160/m²',
     },
     trust: ['Para temporada ou contrato longo', 'Compras e obra definidas antes das chaves', 'Executável à distância'],
     cta: {
@@ -129,10 +129,10 @@ export const audiences: Record<AudienceSlug, Audience> = {
           service: 'apartamento-completo',
           badge: 'Na planta ou vai reformar',
           why: 'Para preparar o imóvel inteiro, do layout aos acabamentos, com um conceito só.',
-          price: { pre: '10x de', value: 'R$ 1.500', unit: 'até 60 m²', note: 'Total de R$ 15.000 · valor fixo, com lavanderia e circulação' },
+          price: { pre: '10x de', value: 'R$ 960', unit: 'até 60 m²', note: 'R$ 160/m², até R$ 9.600 · com lavanderia e circulação' },
           bullets: ['3D de todos os ambientes (até 10 vistas)', 'Marcenaria, iluminação e pontos elétricos', 'Memorial e caderno técnico para a obra'],
           message:
-            'Olá, Beatriz! Vim pela página para investidores. Quero o projeto do apartamento completo (10x de R$ 1.500, até 60 m²). Meu imóvel tem (m²):',
+            'Olá, Beatriz! Vim pela página para investidores. Quero o projeto do apartamento completo (R$ 160/m², até 60 m²). Meu imóvel tem (m²):',
         },
         {
           service: 'projeto-por-ambiente',
@@ -198,7 +198,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
     seo: {
       title: 'Interiores para o primeiro apartamento',
       description:
-        'Pegou as chaves do primeiro apê? Consultoria online desde R$ 450 por ambiente para decidir layout, móveis e cores, ou o apartamento inteiro em 10x de R$ 1.500.',
+        'Pegou as chaves do primeiro apê? Consultoria online desde R$ 450 por ambiente para decidir layout, móveis e cores, ou o apartamento inteiro a R$ 160/m².',
     },
     hero: {
       eyebrow: 'Primeiro apartamento',
@@ -212,7 +212,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'O apartamento inteiro, até 60 m², em 10x de R$ 1.500',
+      note: 'O apartamento inteiro, até 60 m², a R$ 160/m²',
     },
     trust: [
       'Ainda na planta? Dá para começar antes das chaves',
@@ -257,10 +257,10 @@ export const audiences: Record<AudienceSlug, Audience> = {
           service: 'apartamento-completo',
           badge: 'Vai reformar',
           why: 'Comprou na planta ou vai reformar? Projete o apartamento inteiro antes da obra.',
-          price: { pre: '10x de', value: 'R$ 1.500', unit: 'até 60 m²', note: 'Total de R$ 15.000 · todos os ambientes inclusos' },
+          price: { pre: '10x de', value: 'R$ 960', unit: 'até 60 m²', note: 'R$ 160/m², até R$ 9.600 · todos os ambientes inclusos' },
           bullets: ['3D de todos os ambientes', 'Pontos elétricos e marcenaria', 'Caderno técnico para a obra'],
           message:
-            'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto do apartamento completo (10x de R$ 1.500, até 60 m²). Meu apê tem (m²):',
+            'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto do apartamento completo (R$ 160/m², até 60 m²). Meu apê tem (m²):',
         },
         {
           service: 'projeto-por-ambiente',

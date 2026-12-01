@@ -65,6 +65,8 @@ export type Pricing =
       title: string
       intro: string
       framing: string
+      /** When the package is priced by area: the rate, so structured data can state it. */
+      perM2?: number
       pre?: string
       price: string
       unit: string
@@ -122,7 +124,7 @@ export type Service = {
 // the 10x for the apartment is com ou sem juros (and by which method).
 const paymentFaq: Faq = {
   q: 'Como é o pagamento?',
-  a: 'Pagamento do apartamento completo: em até 10x de R$ 1.500. Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
+  a: 'Pagamento do apartamento completo: em até 10x (num apê de 60 m², 10x de R$ 960). Para os outros serviços, eu envio as condições de pagamento por escrito na proposta, junto com o valor fechado, antes de qualquer trabalho começar.',
 }
 
 const onlineFaq: Faq = {
@@ -430,7 +432,7 @@ export const services: Record<ServiceSlug, Service> = {
     seo: {
       title: 'Projeto de apartamento completo até 60 m²',
       description:
-        'Projeto de interiores do apartamento inteiro até 60 m², em 10x de R$ 1.500: todos os ambientes, até 10 imagens 3D, projeto técnico e caderno para a obra.',
+        'Projeto de interiores do apartamento inteiro até 60 m², a R$ 160/m²: todos os ambientes, até 10 imagens 3D, projeto técnico e caderno para a obra.',
     },
     hero: {
       eyebrow: 'Projeto completo de apartamento',
@@ -443,10 +445,10 @@ export const services: Record<ServiceSlug, Service> = {
     heroSecondary: { href: '#valores', label: 'Ver o que o pacote cobre' },
     price: {
       pre: '10x de',
-      value: 'R$ 1.500',
+      value: 'R$ 960',
       unit: 'até 60 m²',
-      note: 'Total de R$ 15.000, com todos os ambientes inclusos',
-      total: 'Total de R$ 15.000',
+      note: 'R$ 160 por m²: total de R$ 9.600 para 60 m², R$ 7.200 para 45 m²',
+      total: 'Total de R$ 9.600 para 60 m²',
     },
     trust: [
       'Até 10 imagens 3D',
@@ -521,14 +523,15 @@ export const services: Record<ServiceSlug, Service> = {
     },
     pricing: {
       kind: 'package',
-      title: 'Um valor para o apartamento inteiro',
-      intro: 'O pacote cobre a configuração mais comum de apartamentos até 60 m².',
+      title: 'R$ 160 por m², o apartamento inteiro',
+      intro: 'Você paga pela área do seu apartamento, até 60 m². Um apê de 45 m² fica em R$ 7.200; um de 60 m², em R$ 9.600.',
       framing:
-        'Pelo mesmo R$ 250/m², o preço fica fechado para o apartamento todo, com lavanderia e circulação incluídas, e um conceito só do começo ao fim.',
+        'O m² sai bem abaixo dos R$ 250 do projeto por ambiente, com lavanderia e circulação incluídas e um conceito só do começo ao fim.',
+      perM2: 160,
       pre: '10x de',
-      price: 'R$ 1.500',
+      price: 'R$ 960',
       unit: 'até 60 m²',
-      total: 'Total de R$ 15.000',
+      total: 'Total de R$ 9.600 para 60 m²',
       covers: [
         'Sala de estar e jantar integradas',
         'Cozinha',
@@ -560,11 +563,11 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Meu apartamento tem mais de 60 m². Dá para fazer?',
-        a: 'Dá. A referência é R$ 250/m², e apartamentos maiores ou com ambientes extras são orçados à parte. Mande a planta e eu respondo com o valor fechado.',
+        a: 'O apartamento completo vai até 60 m². Num apartamento maior, o projeto por ambiente cobre os cômodos que você quer reformar. Mande a planta e eu indico o melhor caminho.',
       },
       {
         q: 'Meu apartamento é um studio ou tem só um quarto.',
-        a: 'Para um studio, o projeto por ambiente costuma sair mais em conta: a partir de R$ 250/m², então um studio de 30 m² sai a partir de R$ 7.500. Os detalhes estão na página do projeto por ambiente, em Outros serviços, logo acima. Com um quarto só, mande a planta e eu digo qual dos dois compensa mais.',
+        a: 'Atende. São R$ 160/m², então um studio de 30 m² fica em R$ 4.800, com todos os ambientes. Se você só vai mexer na cozinha ou no banheiro, o projeto por ambiente sai mais em conta. Mande a planta e eu digo qual dos dois compensa mais.',
       },
       {
         q: 'Comprei na planta. Já posso começar?',
@@ -572,7 +575,7 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Posso fazer por etapas?',
-        a: 'Pode começar por um ambiente com o projeto por ambiente. Por m² o valor é o mesmo. A diferença é que o preço fica fechado para o apartamento todo, com lavanderia e circulação incluídas, e todos os ambientes seguem um conceito só.',
+        a: 'Pode começar por um ambiente com o projeto por ambiente, a partir de R$ 250/m². No apartamento completo o m² sai por R$ 160, com lavanderia e circulação incluídas, e todos os ambientes seguem um conceito só.',
       },
       onlineFaq,
       changesFaq,

@@ -25,7 +25,7 @@ const link = (label: string, path: string) => `[${label}](${absoluteUrl(path)})`
 const list = (items: string[]) => items.map((i) => `- ${i}`).join('\n')
 const steps = (items: { title: string; text: string }[]) => items.map((s, n) => `${n + 1}. **${s.title}.** ${s.text}`).join('\n')
 const faq = (items: Faq[], level = '###') => items.map((f) => `${level} ${f.q}\n\n${f.a}`).join('\n\n')
-/** 'Total de R$ 15.000' -> 'total de R$ 15.000' (first letter only, so 'R$' stays). */
+/** 'Total de R$ 9.600' -> 'total de R$ 9.600' (first letter only, so 'R$' stays). */
 const lcFirst = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 const priceLine = (p: { pre?: string; value: string; unit?: string }) => [p.pre, p.value, p.unit].filter(Boolean).join(' ')
 
@@ -51,7 +51,7 @@ function pricingSummary(s: Service) {
     return `${priceLine(s.price)}. ${rows}.`
   }
   if (p.kind === 'area') return areaPriceText(p)
-  return `${priceLine(s.price)}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre: ${p.covers.join(', ')}.`
+  return `${p.perM2 ? `R$ ${p.perM2.toLocaleString('pt-BR')} por m²; ` : ''}${priceLine(s.price)}${p.total ? ` (${lcFirst(p.total)})` : ''}. Cobre: ${p.covers.join(', ')}.`
 }
 
 function serviceSummary(s: Service) {
