@@ -41,8 +41,8 @@ export function Interlude() {
           <ul className="mt-8 max-w-md space-y-3">
             {mistakes.map((m) => (
               <li key={m} className="flex items-center gap-3 text-[16px] font-semibold leading-snug">
-                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-clay">
-                  <X size={14} strokeWidth={3} className="text-linen" />
+                <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ochre">
+                  <X size={14} strokeWidth={3} className="text-ochre-ink" />
                 </span>
                 {m}
               </li>
@@ -55,7 +55,7 @@ export function Interlude() {
             href={waLink('Olá, Beatriz! Vim pelo site e quero decidir meu apartamento no papel antes de gastar. O que eu quero resolver é:')}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-primary mt-8 w-full sm:w-auto"
+            className="btn-gold mt-8 w-full sm:w-auto"
             data-placement="interlude"
           >
             <WhatsAppIcon className="h-5 w-5" />

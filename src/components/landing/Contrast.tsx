@@ -38,7 +38,7 @@ export function Contrast({
             <ul className="mt-6 space-y-5">
               {withProject.map((item) => (
                 <li key={item} className="flex gap-4 text-[17px] leading-snug">
-                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-clay text-paper">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-ochre text-ochre-ink">
                     <Check size={14} aria-hidden strokeWidth={2.5} />
                   </span>
                   {item}
