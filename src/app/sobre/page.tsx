@@ -1,6 +1,5 @@
 import Image from 'next/image'
 import Link from 'next/link'
-import { Check } from 'lucide-react'
 import { work } from '@/data/work'
 import { aboutLede, aboutStory, aboutSummary, principles } from '@/data/about'
 import { PRIMARY_CTA, waLink } from '@/lib/site'
@@ -12,14 +11,6 @@ import { SectionHeader } from '@/components/sections/SectionHeader'
 import { WhatsAppIcon } from '@/components/WhatsAppIcon'
 
 const i = (n: number) => ({ '--i': n }) as React.CSSProperties
-
-// TODO(owner): confirm these facts (kept from the previous site) and add the CAU registration
-// number. A real registration number is one of the strongest trust signals on this page.
-const credentials = [
-  'Arquiteta e urbanista',
-  'Especialização em design de interiores',
-  'Mais de dez anos em projetos residenciais',
-]
 
 // Profile page: its main entity is Beatriz (the Person node in the root layout).
 const jsonLd = graph(
@@ -49,16 +40,7 @@ export default function SobrePage() {
               {aboutLede}
             </p>
 
-            <ul className="enter mt-8 grid gap-2.5 border-t border-line pt-6 text-[16px] text-ink" style={i(3)}>
-              {credentials.map((c) => (
-                <li key={c} className="flex items-center gap-3">
-                  <Check size={18} aria-hidden className="shrink-0 text-olive" />
-                  {c}
-                </li>
-              ))}
-            </ul>
-
-            <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={i(4)}>
+            <div className="enter mt-9 flex flex-col gap-3 sm:flex-row" style={i(3)}>
               <a
                 href={waLink('Olá, Beatriz! Li sobre o seu trabalho e quero conversar sobre o meu apartamento.')}
                 target="_blank"
