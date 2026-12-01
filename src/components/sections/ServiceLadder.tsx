@@ -71,10 +71,16 @@ export function ServiceLadder() {
               <div className="mt-8">
                 <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   {s.price.pre && <span className={`text-[14px] ${soft}`}>{s.price.pre}</span>}
-                  <span className="font-display text-[34px] leading-none tracking-[-0.02em] tabular">{s.price.value}</span>
-                  <span className={`text-[14px] ${soft}`}>{[s.price.unit, priceExtra].filter(Boolean).join(' · ')}</span>
+                  {/* Price and unit wrap as one piece, so the unit never ends up alone on a line. */}
+                  <span className="inline-flex items-baseline gap-x-2 whitespace-nowrap">
+                    <span className="font-display text-[34px] leading-none tracking-[-0.02em] tabular">{s.price.value}</span>
+                    {s.price.unit && <span className={`text-[14px] ${soft}`}>{s.price.unit}</span>}
+                  </span>
                 </p>
-                {s.price.total && <p className={`mt-1.5 text-[13px] ${soft}`}>{s.price.total}</p>}
+                {/* Small print under the price: the minimum or the total, never on the price line. */}
+                {(priceExtra || s.price.total) && (
+                  <p className={`mt-1.5 text-[13px] ${soft}`}>{[priceExtra && `Valor ${priceExtra}`, s.price.total].filter(Boolean).join(' · ')}</p>
+                )}
 
                 <span className={`mt-6 inline-flex items-center gap-2 text-[15px] font-semibold ${featured ? 'text-linen' : 'text-clay'}`}>
                   Ver o que está incluso
