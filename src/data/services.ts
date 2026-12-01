@@ -67,6 +67,9 @@ export type Pricing =
       framing: string
       /** When the package is priced by area: the rate, so structured data can state it. */
       perM2?: number
+      /** With perM2: the largest area sold and the number of installments, for the area quote. */
+      maxM2?: number
+      installments?: number
       pre?: string
       price: string
       unit: string
@@ -525,10 +528,12 @@ export const services: Record<ServiceSlug, Service> = {
     pricing: {
       kind: 'package',
       title: 'R$ 160 por m², o apartamento inteiro',
-      intro: 'Você paga pela área do seu apartamento, até 60 m². Um apê de 45 m² fica em R$ 7.200; um de 60 m², em R$ 9.600.',
+      intro: 'Você paga pela área do seu apartamento, até 60 m². Coloque a metragem abaixo e veja o seu valor.',
       framing:
         'O m² sai bem abaixo dos R$ 250 do projeto por ambiente, com lavanderia e circulação incluídas e um conceito só do começo ao fim.',
       perM2: 160,
+      maxM2: 60,
+      installments: 10,
       pre: '10x de',
       price: 'R$ 960',
       unit: 'até 60 m²',
