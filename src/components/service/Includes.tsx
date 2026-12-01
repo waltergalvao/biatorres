@@ -20,12 +20,18 @@ export function Includes({ service }: { service: Service }) {
         {single ? (
           <ol className="mt-14 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-3">
             {groups[0].items.map((item, n) => (
-              <li key={item.title} className="flex flex-col bg-linen p-7 md:p-8">
+              // From two columns up, each step spans four rows shared with its neighbours (number,
+              // title, text, delivers) through subgrid, so the "Entrega" dividers line up.
+              <li key={item.title} className="flex flex-col bg-linen p-7 sm:row-span-4 sm:grid sm:grid-rows-subgrid md:p-8">
                 <span aria-hidden className="font-display text-[44px] font-light italic leading-none text-clay">
                   {String(n + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-6 font-display text-[22px] leading-tight text-ink">{item.title}</h3>
-                {item.text && <p className="mt-3 flex-1 text-[15px] leading-relaxed text-ink-soft">{item.text}</p>}
+                {item.text ? (
+                  <p className="mt-3 text-[15px] leading-relaxed text-ink-soft">{item.text}</p>
+                ) : (
+                  <span aria-hidden />
+                )}
                 {item.delivers && (
                   <p className="mt-5 border-t border-line pt-4 text-[14px] text-ink">
                     <span className="font-semibold uppercase tracking-[0.12em] text-olive">Entrega </span>
@@ -35,7 +41,7 @@ export function Includes({ service }: { service: Service }) {
               </li>
             ))}
             {groups[0].items.length % 3 !== 0 && (
-              <li className="flex flex-col justify-between gap-6 bg-ink p-7 text-linen md:p-8" data-placement="incluso">
+              <li className="flex flex-col justify-between gap-6 bg-ink p-7 text-linen sm:row-span-4 md:p-8" data-placement="incluso">
                 <p className="font-display text-[24px] leading-tight">Quer saber o valor para o seu caso?</p>
                 <a
                   href={waLink(service.cta.message)}
