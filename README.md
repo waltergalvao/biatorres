@@ -6,15 +6,15 @@ Brand colors and fonts live in one file: [`src/design/tokens.ts`](src/design/tok
 
 **Internal pages** (`/marca`, and `/social` for the Instagram posts) are named `page.dev.tsx` / `route.dev.ts`. They exist under `npm run dev` only; `next.config.mjs` leaves the `.dev` extensions out of production builds, so they are never deployed.
 
-**Change a color:** edit its `hex` in `tokens.ts`. Tailwind writes every color as a CSS variable on `:root` (`--color-clay: 160 69 36`), and every class (`bg-clay`, `text-ink/70`, `border-line`…) reads that variable, so the whole site follows. Re-check the contrast notes at the top of the file when you do.
+**Change a color:** edit its `hex` in `tokens.ts`. Tailwind writes every color as a CSS variable on `:root` (`--color-clay: 122 91 26`), and every class (`bg-clay`, `text-ink/70`, `border-line`…) reads that variable, so the whole site follows. Re-check the contrast notes at the top of the file when you do.
 
 **Use the brand outside the site** (social media images, Canva, Figma, e-mail):
 
 ```ts
 import { hex, colors, fonts } from '@/design/tokens'
 
-hex.clay           // '#4D5A4F'
-colors.clay.role   // 'Ação principal e destaques (verde sálvia)'
+hex.clay           // '#7A5B1A'
+colors.clay.role   // 'Destaques em texto sobre fundo claro (ouro escuro, para contraste AA)'
 fonts.display.family // 'Fraunces'
 ```
 
