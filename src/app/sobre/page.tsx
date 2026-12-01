@@ -98,7 +98,8 @@ export default function SobrePage() {
             <h2 id="historia-title" className="mt-4 font-display text-display text-ink">
               É onde o projeto mais faz diferença
             </h2>
-            {/* A real visit, shown as experience, not as a service: no service includes site visits. */}
+            {/* A real photo from past work, shown as experience: every service is online and none
+                includes site visits, so the caption must not suggest she checks the client's obra. */}
             <figure className="mt-10 max-w-sm">
               <div className="relative aspect-[4/5] overflow-hidden rounded-[24px] bg-sand">
                 <Image
@@ -110,7 +111,7 @@ export default function SobrePage() {
                 />
               </div>
               <figcaption className="mt-3 text-[14px] leading-snug text-ink-soft">
-                Conferindo a marcenaria de um projeto. Conhecer a obra é o que deixa o caderno técnico completo.
+                Anos de obra me ensinaram o que precisa estar no desenho para o marceneiro não ter dúvida.
               </figcaption>
             </figure>
           </div>
