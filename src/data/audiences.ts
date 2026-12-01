@@ -97,7 +97,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       pre: 'a partir de',
       value: 'R$ 450',
       unit: 'por ambiente',
-      note: 'Studio de 30 m² com projeto e 3D: R$ 7.500 · Apartamento até 60 m²: 10x de R$ 1.500',
+      note: 'Studio de 30 m² com projeto e 3D: a partir de R$ 7.500 · Apartamento até 60 m²: 10x de R$ 1.500',
     },
     trust: ['Para temporada ou contrato longo', 'Compras e obra definidas antes das chaves', 'Executável à distância'],
     cta: {
@@ -138,9 +138,9 @@ export const audiences: Record<AudienceSlug, Audience> = {
           service: 'projeto-por-ambiente',
           badge: 'Studio ou um ambiente',
           why: 'Para projetar um studio inteiro, ou só a cozinha e o banheiro, onde a manutenção mais pesa.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: R$ 7.500 · Banheiro até 6 m²: R$ 1.500' },
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: a partir de R$ 7.500 · Banheiro: a partir de R$ 1.500' },
           bullets: ['Imagens 3D realistas', 'Marcenaria e bancadas detalhadas', 'Caderno técnico para a obra'],
-          message: 'Olá, Beatriz! Vim pela página para investidores. Quero o projeto por ambiente (R$ 250/m²) para:',
+          message: 'Olá, Beatriz! Vim pela página para investidores. Quero o projeto por ambiente (a partir de R$ 250/m²) para:',
         },
         {
           service: 'consultoria',
@@ -265,9 +265,9 @@ export const audiences: Record<AudienceSlug, Audience> = {
         {
           service: 'projeto-por-ambiente',
           why: 'Para a cozinha ou o banheiro que vão passar por reforma.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Cozinha até 12 m² por R$ 3.000' },
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Cozinha de 12 m²: a partir de R$ 3.000' },
           bullets: ['Imagens 3D realistas', 'Marcenaria e bancadas', 'Caderno técnico'],
-          message: 'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto por ambiente (R$ 250/m²). O ambiente é:',
+          message: 'Olá, Beatriz! Vim pela página do primeiro apartamento. Quero o projeto por ambiente (a partir de R$ 250/m²). O ambiente é:',
         },
       ],
     },
@@ -317,7 +317,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
     seo: {
       title: 'Projeto de interiores para studio',
       description:
-        'Projeto de interiores para studio: dormir, trabalhar e receber no mesmo ambiente. Projeto com 3D e marcenaria a R$ 250/m² ou consultoria online desde R$ 450.',
+        'Projeto de interiores para studio: dormir, trabalhar e receber no mesmo ambiente. Projeto com 3D e marcenaria a partir de R$ 250/m² ou consultoria online desde R$ 450.',
     },
     hero: {
       eyebrow: 'Projeto para studios',
@@ -331,10 +331,10 @@ export const audiences: Record<AudienceSlug, Audience> = {
     // TODO(owner): the strategy document has no studio-specific price. This uses the
     // projeto por ambiente rate (R$ 250/m²) for the whole studio; confirm or adjust.
     price: {
-      pre: 'projeto a',
+      pre: 'projeto a partir de',
       value: 'R$ 250',
       unit: 'por m²',
-      note: 'Studio de 30 m²: R$ 7.500 · Consultoria a partir de R$ 450',
+      note: 'Studio de 30 m²: a partir de R$ 7.500 · Consultoria a partir de R$ 450',
     },
     trust: ['Marcenaria pensada para cada centímetro', '3D antes de comprar ou quebrar', 'Para quem mora ou para quem aluga'],
     cta: {
@@ -366,9 +366,9 @@ export const audiences: Record<AudienceSlug, Audience> = {
           title: 'Projeto do studio',
           badge: 'Mais indicado',
           why: 'O studio inteiro como um ambiente só, com 3D, marcenaria e caderno técnico.',
-          price: { value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: R$ 7.500' },
+          price: { pre: 'a partir de', value: 'R$ 250', unit: 'por m²', note: 'Studio de 30 m²: a partir de R$ 7.500' },
           bullets: ['Layout e marcenaria sob medida', 'Imagens 3D realistas', 'Caderno técnico para a obra'],
-          message: 'Olá, Beatriz! Vim pela página de studios. Quero o projeto do studio (R$ 250/m²). Meu studio tem (m²):',
+          message: 'Olá, Beatriz! Vim pela página de studios. Quero o projeto do studio (a partir de R$ 250/m²). Meu studio tem (m²):',
         },
         {
           service: 'consultoria',
@@ -387,7 +387,7 @@ export const audiences: Record<AudienceSlug, Audience> = {
       },
       {
         q: 'Meu studio tem menos de 20 m². Dá para fazer?',
-        a: 'Dá, e é onde o projeto mais faz diferença. O valor segue R$ 250/m², com mínimo de R$ 1.500 por contratação.',
+        a: 'Dá, e é onde o projeto mais faz diferença. O valor parte de R$ 250/m², com mínimo de R$ 1.500 por contratação.',
       },
       {
         q: 'Dá para ter cama de casal e sala?',

@@ -335,7 +335,7 @@ export const services: Record<ServiceSlug, Service> = {
     },
     pricing: {
       kind: 'rooms',
-      title: 'R$ 250 por m², com valor fechado',
+      title: 'A partir de R$ 250 por m², com valor fechado',
       intro: 'Valores de referência para os tamanhos mais comuns. Para outra metragem, use a calculadora.',
       framing:
         'Marcenaria refeita é o erro mais caro de uma reforma. O projeto custa uma fração da obra e evita refazer.',
@@ -363,7 +363,7 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Como o valor é calculado?',
-        a: 'R$ 250 por metro quadrado do ambiente, com mínimo de R$ 1.500 por contratação. Ambientes mais complexos podem ter ajuste, e eu passo o valor fechado antes de começar.',
+        a: 'A partir de R$ 250 por metro quadrado do ambiente, com mínimo de R$ 1.500 por contratação. Ambientes mais complexos podem ter ajuste, e eu passo o valor fechado antes de começar.',
       },
       {
         q: 'Meu ambiente é maior que o da tabela. Quanto fica?',
@@ -532,7 +532,7 @@ export const services: Record<ServiceSlug, Service> = {
       },
       {
         q: 'Meu apartamento é um studio ou tem só um quarto.',
-        a: 'Para um studio, o projeto por ambiente costuma sair mais em conta: são R$ 250/m², então um studio de 30 m² fica em R$ 7.500. Os detalhes estão na página do projeto por ambiente, em Outros serviços, logo acima. Com um quarto só, mande a planta e eu digo qual dos dois compensa mais.',
+        a: 'Para um studio, o projeto por ambiente costuma sair mais em conta: a partir de R$ 250/m², então um studio de 30 m² sai a partir de R$ 7.500. Os detalhes estão na página do projeto por ambiente, em Outros serviços, logo acima. Com um quarto só, mande a planta e eu digo qual dos dois compensa mais.',
       },
       {
         q: 'Comprei na planta. Já posso começar?',

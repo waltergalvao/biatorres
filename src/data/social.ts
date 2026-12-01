@@ -45,7 +45,7 @@ export const socialPosts: SocialPost[] = [
     tag: 'Com imagens 3D',
     image: s['projeto-por-ambiente'].hero.image,
     imageAlt: s['projeto-por-ambiente'].hero.imageAlt,
-    price: { value: s['projeto-por-ambiente'].price.value, unit: 'por m²', note: 'Mínimo de R$ 1.500 por projeto' },
+    price: { pre: 'A partir de', value: s['projeto-por-ambiente'].price.value, unit: 'por m²', note: 'Mínimo de R$ 1.500 por projeto' },
     features: ['Imagens 3D realistas', 'Marcenaria e bancadas detalhadas', 'Iluminação e revestimentos', `Suporte à obra por ${support.questionsDays} dias`],
     cta: 'Chame no WhatsApp e mande a planta do cômodo',
   },
