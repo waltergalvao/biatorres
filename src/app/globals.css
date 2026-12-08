@@ -103,7 +103,7 @@
     @apply btn bg-clay text-white shadow-[0_1px_0_rgb(var(--color-ink)/0.12)] hover:bg-clay-deep hover:shadow-[0_8px_20px_-10px_rgb(var(--color-clay-deep)/0.7)];
   }
 
-  /* Primary action on dark backgrounds: the amber gold would sink into the green-black there */
+  /* Primary action on dark backgrounds: the deep green would sink into the green-black there */
   .btn-gold {
     @apply btn bg-ochre text-ochre-ink hover:bg-ochre-deep;
   }

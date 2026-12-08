@@ -3,20 +3,21 @@
  *
  * This file is the single source of truth for the brand. Change a value here and it changes
  * everywhere:
- * - the website: Tailwind writes each color as a CSS variable on :root (`--color-clay: 137 87 0`)
+ * - the website: Tailwind writes each color as a CSS variable on :root (`--color-clay: 33 78 52`)
  *   and every utility (`bg-clay`, `text-ink/70`, `border-line`…) reads that variable;
  * - anything that needs real values instead of CSS (social media images with next/og or Satori,
  *   Figma, Canva brand kits, e-mail templates): import from here and use the hex values.
  *
  * Keep this file free of imports: tailwind.config.ts loads it at build time.
  *
- * Palette: green is the brand (forest, sage, ink), gold is the action color: amber clay buttons
- * with white text on light backgrounds, bright ochre buttons (btn-gold) on dark ones.
+ * Palette: green is the brand (forest, sage, ink). Buttons and text accents on light backgrounds
+ * are deep green clay with white text; on dark backgrounds the action color is gold: bright ochre
+ * buttons (btn-gold).
  * Token names clay / clay-deep / clay-soft come from the old terracotta palette; they now hold
- * the amber gold (buttons and text accents on light backgrounds) and the light gold for dark ones.
+ * the deep green (buttons and text accents on light backgrounds) and the light gold for dark ones.
  *
  * Contrast (WCAG, all AA for body text): ink on linen 13.3:1 · ink-soft on linen 6.3:1 ·
- * ink-soft on sand 5.6:1 · clay on linen 5.3:1 · clay on sand 4.7:1 · white on clay 6.1:1 · white on clay-deep 7.7:1 ·
+ * ink-soft on sand 5.6:1 · clay on linen 8.2:1 · clay on sand 7.2:1 · white on clay 9.5:1 · white on clay-deep 12.4:1 ·
  * ochre-ink on ochre 5.4:1 (on ochre-deep 4.8:1) · ochre on ink 5.6:1 · clay-soft on ink 9.4:1 ·
  * mist on ink 8.8:1 · paper on forest 8.1:1 · olive on linen 5.7:1 · olive on sand 5.0:1 ·
  * white on whatsapp 5.3:1.
@@ -43,8 +44,8 @@ export const colors = {
   ink: { hex: '#1F2721', role: 'Texto principal e faixas escuras (verde quase preto)' },
   inkSoft: { hex: '#59564E', role: 'Texto secundário (taupe, para não se confundir com o verde)' },
   mist: { hex: '#BCC7BD', role: 'Texto secundário sobre fundo escuro' },
-  clay: { hex: '#895700', role: 'Ação principal (botão, texto branco) e destaques em texto sobre fundo claro (ouro âmbar)' },
-  clayDeep: { hex: '#744A00', role: 'Hover e pressionado da ação principal' },
+  clay: { hex: '#214E34', role: 'Ação principal (botão, texto branco) e destaques em texto sobre fundo claro (verde floresta)' },
+  clayDeep: { hex: '#183B27', role: 'Hover e pressionado da ação principal' },
   claySoft: { hex: '#E3C88E', role: 'Ouro claro; monograma e destaque sobre fundo escuro' },
   forest: { hex: '#3F5042', role: 'Verde da marca: monograma, faixa de chamada final' },
   sage: { hex: '#4D5A4F', role: 'Verde da marca, tom mais suave' },
@@ -74,7 +75,7 @@ export const fonts = {
 /** `clayDeep` → `clay-deep` */
 export const kebab = (name: string) => name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 
-/** `#895700` → `137 87 0`, the format Tailwind needs to apply opacity (`bg-clay/40`). */
+/** `#214E34` → `33 78 52`, the format Tailwind needs to apply opacity (`bg-clay/40`). */
 export function rgbChannels(hex: string) {
   const n = parseInt(hex.replace('#', ''), 16)
   return `${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255}`
@@ -90,7 +91,7 @@ export function colorVariables(): Record<string, string> {
   )
 }
 
-/** Plain hex map, e.g. for next/og: `hex.clay` → `#895700`. */
+/** Plain hex map, e.g. for next/og: `hex.clay` → `#214E34`. */
 export const hex = Object.fromEntries(Object.entries(colors).map(([name, c]) => [name, c.hex])) as Record<
   ColorName,
   string
