@@ -67,7 +67,7 @@ export function Pricing({ service }: { service: Service }) {
                         target="_blank"
                         rel="noopener noreferrer"
                         aria-label={`Quero ${pricing.rowItem} ${row.room.toLowerCase()}, pelo WhatsApp`}
-                        className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink/20 px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:border-clay hover:bg-clay hover:text-paper"
+                        className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border border-ink/20 px-4 text-[14px] font-semibold text-ink transition-colors duration-200 hover:border-action hover:bg-action hover:text-paper"
                         data-placement="valores-tabela"
                       >
                         Quero este

@@ -18,7 +18,7 @@ const typeScale = [
 ]
 
 /** Light text on these swatches; dark text on the rest. */
-const darkSwatches: ColorName[] = ['ink', 'inkSoft', 'clay', 'clayDeep', 'forest', 'sage', 'olive', 'whatsapp']
+const darkSwatches: ColorName[] = ['ink', 'inkSoft', 'action', 'actionDeep', 'clay', 'clayDeep', 'forest', 'sage', 'olive', 'whatsapp']
 
 export default function BrandPage() {
   return (
