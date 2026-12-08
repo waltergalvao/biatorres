@@ -68,7 +68,7 @@ export function Includes({ service }: { service: Service }) {
                 <ul className="mt-6 space-y-3.5">
                   {g.items.map((item) => (
                     <li key={item.title} className="flex gap-3 text-[15px] leading-snug text-ink">
-                      <Check size={18} aria-hidden className="mt-px shrink-0 text-clay" />
+                      <Check size={18} aria-hidden className="mt-px shrink-0 text-action" />
                       <span>
                         {item.title}
                         {item.text && <span className="mt-1 block text-[14px] text-ink-soft">{item.text}</span>}
