@@ -61,7 +61,7 @@ export function Includes({ service }: { service: Service }) {
           >
             {groups.map((g, n) => (
               <div key={g.title} className="flex flex-col rounded-[28px] border border-line bg-paper p-7 md:p-8">
-                <span aria-hidden className="font-display text-[40px] font-light italic leading-none text-clay">
+                <span aria-hidden className="font-display text-[40px] font-light italic leading-none text-action">
                   {String(n + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-5 font-display text-[24px] leading-tight text-ink">{g.title}</h3>
