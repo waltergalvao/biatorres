@@ -68,7 +68,7 @@ export function Deliverables({ className = '', only }: { className?: string; onl
                   sizes={few ? '(max-width: 1024px) 50vw, 450px' : '(max-width: 1024px) 50vw, 25vw'}
                   className="object-cover"
                 />
-                <span className="absolute left-3 top-3 rounded-full bg-linen/90 px-2.5 py-0.5 font-display text-[14px] italic text-clay backdrop-blur-sm sm:left-4 sm:top-4 sm:px-3 sm:py-1 sm:text-[15px]">
+                <span className="absolute left-3 top-3 rounded-full bg-linen/90 px-2.5 py-0.5 font-display text-[14px] italic text-action backdrop-blur-sm sm:left-4 sm:top-4 sm:px-3 sm:py-1 sm:text-[15px]">
                   {String(i + 1).padStart(2, '0')}
                 </span>
               </div>

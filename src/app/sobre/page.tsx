@@ -111,7 +111,7 @@ export default function SobrePage() {
           <ul className="mt-14 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line md:grid-cols-3">
             {principles.map((p, n) => (
               <li key={p.title} className="bg-linen p-7 md:p-9">
-                <span aria-hidden className="font-display text-[44px] font-light italic leading-none text-clay">
+                <span aria-hidden className="font-display text-[44px] font-light italic leading-none text-action">
                   {String(n + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-6 font-display text-[26px] leading-tight text-ink">{p.title}</h3>

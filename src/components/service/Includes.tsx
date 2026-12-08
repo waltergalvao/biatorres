@@ -23,7 +23,7 @@ export function Includes({ service }: { service: Service }) {
               // From two columns up, each step spans four rows shared with its neighbours (number,
               // title, text, delivers) through subgrid, so the "Entrega" dividers line up.
               <li key={item.title} className="flex flex-col bg-linen p-7 sm:row-span-4 sm:grid sm:grid-rows-subgrid md:p-8">
-                <span aria-hidden className="font-display text-[44px] font-light italic leading-none text-clay">
+                <span aria-hidden className="font-display text-[44px] font-light italic leading-none text-action">
                   {String(n + 1).padStart(2, '0')}
                 </span>
                 <h3 className="mt-6 font-display text-[22px] leading-tight text-ink">{item.title}</h3>

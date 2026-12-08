@@ -24,7 +24,7 @@ export function Process({
         >
           {steps.map((s, i) => (
             <li key={s.title} className="flex flex-col bg-linen p-7 md:p-8">
-              <span aria-hidden className="font-display text-[64px] font-light italic leading-none text-clay">
+              <span aria-hidden className="font-display text-[64px] font-light italic leading-none text-action">
                 {i + 1}
               </span>
               <h3 className="mt-8 font-display text-[22px] leading-tight text-ink">{s.title}</h3>
