@@ -15,7 +15,7 @@ export function FitCheck({ service }: { service: Service }) {
           <ul className="mt-10 grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {service.fit.yes.map((item) => (
               <li key={item} className="flex gap-3 border-t border-line pt-5 text-[17px] leading-snug text-ink">
-                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-clay text-paper">
+                <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-action text-paper">
                   <Check size={15} aria-hidden strokeWidth={2.5} />
                 </span>
                 {item}
