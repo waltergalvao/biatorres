@@ -24,6 +24,7 @@ const config: Config = {
         line: color('line'),
         ink: { DEFAULT: color('ink'), soft: color('inkSoft') },
         mist: color('mist'),
+        action: { DEFAULT: color('action'), deep: color('actionDeep') },
         clay: { DEFAULT: color('clay'), deep: color('clayDeep'), soft: color('claySoft') },
         olive: color('olive'),
         ochre: { DEFAULT: color('ochre'), deep: color('ochreDeep'), ink: color('ochreInk') },
