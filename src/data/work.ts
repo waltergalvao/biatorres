@@ -77,7 +77,7 @@ export const work: WorkItem[] = [
           {
             label: 'Pronta',
             src: '/trabalhos/cozinha/bancada-pronta.jpg',
-            alt: 'A cozinha pronta: armários grafite até o teto, nicho de madeira e LED sob os armários',
+            alt: 'A cozinha pronta: bancada em L de granito preto, armários grafite, nicho de madeira e forno embutido',
             caption: 'A cozinha pronta, vista do mesmo canto.',
           },
         ],
@@ -94,8 +94,8 @@ export const work: WorkItem[] = [
           {
             label: 'Pronta',
             src: '/trabalhos/cozinha/armarios-pronta.jpg',
-            alt: 'Corredor da cozinha pronta com armários altos dos dois lados e o nicho de madeira aceso',
-            caption: 'O corredor pronto: armários altos dos dois lados e o nicho aceso.',
+            alt: 'Corredor da cozinha pronta com armários grafite até o teto, o nicho de madeira e a bancada em L ao fundo',
+            caption: 'O corredor pronto: armários até o teto, o nicho de madeira e a bancada em L ao fundo.',
           },
         ],
       },
@@ -109,10 +109,10 @@ export const work: WorkItem[] = [
             caption: 'No 3D, prateleiras que puxam para fora para a airfryer, a panela elétrica e a torradeira.',
           },
           {
-            label: 'Montagem',
-            src: '/trabalhos/cozinha/prateleiras-montagem.jpg',
-            alt: 'Armário alto aberto durante a montagem, com as prateleiras deslizantes instaladas',
-            caption: 'As mesmas prateleiras na montagem da marcenaria.',
+            label: 'Pronta',
+            src: '/trabalhos/cozinha/prateleiras-pronta.jpg',
+            alt: 'Armário alto aberto com a prateleira deslizante puxada para fora, com panela elétrica, grill e pipoqueira',
+            caption: 'Em uso: a prateleira de baixo puxa para fora com os eletrodomésticos ligados na tomada.',
           },
         ],
       },
@@ -143,12 +143,20 @@ export const work: WorkItem[] = [
       'Prateleiras sobre o aparador',
       'Pilar revestido de pedra',
     ],
-    // TODO(owner): add the finished photos as a 'Pronta' stage in each view and remove this note.
-    note: 'A sala está na reta final da montagem. As fotos dela pronta entram aqui em breve.',
     views: [
       {
+        label: 'Sala inteira',
+        stages: [
+          {
+            label: 'Pronta',
+            src: '/trabalhos/sala/estar-pronta.jpg',
+            alt: 'Sala pronta vista de ponta a ponta: painel de madeira com a TV e rack iluminado de um lado, sofá do outro e o jantar com o pilar de pedra ao fundo',
+            caption: 'A sala pronta de ponta a ponta: o painel e o rack de um lado, o jantar e o pilar de pedra ao fundo.',
+          },
+        ],
+      },
+      {
         label: 'Painel da TV',
-        start: 0,
         stages: [
           {
             label: 'Projeto 3D',
@@ -162,11 +170,16 @@ export const work: WorkItem[] = [
             alt: 'Painel de madeira instalado com a TV, e o rack ainda em montagem',
             caption: 'O painel instalado e o rack em montagem.',
           },
+          {
+            label: 'Pronta',
+            src: '/trabalhos/sala/painel-pronta.jpg',
+            alt: 'Painel de madeira do piso ao teto com a TV, rack suspenso com luz embaixo e prateleiras ao lado',
+            caption: 'Pronta: o painel com a TV, o rack suspenso iluminado e as prateleiras ao lado.',
+          },
         ],
       },
       {
         label: 'Prateleiras e jantar',
-        start: 0,
         stages: [
           {
             label: 'Projeto 3D',
@@ -179,6 +192,12 @@ export const work: WorkItem[] = [
             src: '/trabalhos/sala/estante-obra.jpg',
             alt: 'Prateleiras e aparador de madeira instalados, com a mesa de jantar à frente',
             caption: 'Prateleiras e aparador instalados, antes dos acabamentos finais.',
+          },
+          {
+            label: 'Pronta',
+            src: '/trabalhos/sala/estante-pronta.jpg',
+            alt: 'Jantar pronto: prateleiras e aparador de madeira, mesa com cadeiras e o pilar revestido de pedra',
+            caption: 'Pronto: as prateleiras sobre o aparador, a mesa e o pilar revestido de pedra.',
           },
         ],
       },
