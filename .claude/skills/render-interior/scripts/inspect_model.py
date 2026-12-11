@@ -1,7 +1,8 @@
 """Inspect a SketchUp GLB export before building a render scene. Changes nothing.
 
     blender -b --factory-startup --python inspect_model.py -- --glb <model.glb> --out <dir>
-        [--eye x,y,z --target x,y,z --fov 35]      (camera from the SketchUp Ruby console, inches)
+        [--sketchup <sketchup.json> --view active]  (what sketchup_export.rb wrote: camera, materials)
+        [--eye x,y,z --target x,y,z --fov 35]       (or the camera from the SketchUp Ruby console, inches)
 
 Writes into <dir>:
   report.txt      everything printed below, to read and to quote from when asking the user
@@ -35,11 +36,28 @@ ap.add_argument("--out", required=True)
 ap.add_argument("--eye", default=None)
 ap.add_argument("--target", default=None)
 ap.add_argument("--fov", type=float, default=35.0)
+ap.add_argument("--sketchup", default=None, help="sketchup.json written by sketchup_export.rb")
+ap.add_argument("--view", default="active", help="'active' (what was on screen) or a scene name")
 A = ap.parse_args(argv)
 # Blender resolves relative paths against the drive root, not the working folder: make them absolute.
 A.out = os.path.abspath(A.out)
 A.glb = os.path.abspath(A.glb)
 os.makedirs(os.path.join(A.out, "tex"), exist_ok=True)
+
+# What SketchUp itself said about the model, when the export came through sketchup_export.rb.
+SU = SU_VIEW = None
+if A.sketchup:
+    with open(os.path.abspath(A.sketchup), encoding="utf-8") as f:
+        SU = json.load(f)
+    if SU.get("status") != "done":
+        sys.exit("sketchup.json is not finished: status %s %s" % (SU.get("status"), SU.get("error", "")))
+    want = A.view.lower()
+    SU_VIEW = (next((v for v in SU["views"] if v["name"].lower() == want), None)
+               or next((v for v in SU["views"] if want in v["name"].lower()), None))
+    if SU_VIEW and SU_VIEW["perspective"] and not A.eye:
+        A.eye = ",".join(str(v) for v in SU_VIEW["eye_in"])
+        A.target = ",".join(str(v) for v in SU_VIEW["target_in"])
+        A.fov = SU_VIEW["fov_v_deg"]
 
 LINES = []
 
@@ -82,7 +100,7 @@ say("objects", len(scene.objects), "meshes", len(meshes), "triangles", tris)
 say("extent  min", fmt(mn), "max", fmt(mx), "size", fmt([mx[i] - mn[i] for i in range(3)]), "metres")
 cams = [o.name for o in scene.objects if o.type == "CAMERA"]
 lights = [o.name for o in scene.objects if o.type == "LIGHT"]
-say("cameras in file:", cams or "none (SketchUp exports none: ask for the Ruby console line)")
+say("cameras in file:", cams or "none (SketchUp exports none: it comes from sketchup.json or the Ruby console line)")
 say("lights in file:", lights or "none (SketchUp exports none: look for light-like materials below)")
 
 mirrored = 0
@@ -170,6 +188,86 @@ if none:
         say("  %-18s min %s size %s faces %d" % (o.name[:18], fmt(a), fmt([b[i] - a[i] for i in range(3)]), len(o.data.polygons)))
 else:
     say("none")
+
+# --------------------------------------------------------------------------- what SketchUp says
+# A name that says nothing about the material: Material44, *44, [Color M07], [Color_007]3.
+GENERIC_RE = re.compile(r"^(\*\d+|material\s?\d+|\[colou?r[ _][\w ]*\]\d*|<.*>|\d+)$", re.IGNORECASE)
+su_rows = []
+if SU:
+    glb_names = {r["name"] for r in mat_rows}
+
+    def glb_name(m):
+        # SketchUp's automatic names change on export: Material44 becomes *44.
+        auto = re.fullmatch(r"Material(\d+)", m["name"])
+        for cand in (m["name"], m["display_name"], "*" + auto.group(1) if auto else None):
+            if cand in glb_names:
+                return cand
+        return None
+
+    info = SU["model"]
+    say("")
+    say("=== WHAT SKETCHUP SAYS (sketchup.json, export %s) ===" % SU.get("export_id"))
+    say("model:", info["title"], "| SketchUp", info["sketchup_version"], "| units", info["length_unit"])
+    if info["georeferenced"] or info["north_angle_deg"]:
+        say("north: the +Y axis turned %.1f degrees clockwise" % info["north_angle_deg"])
+    else:
+        say("north: not set in the model. Ask which way the window faces, or assume and say so.")
+    if info["active_section_cut"]:
+        say("a section cut was active on screen. The GLB is NOT cut: whatever the cut hid is still in it.")
+    if info["unsaved_changes"]:
+        say("the model had unsaved changes when it was exported.")
+    say("hidden tags, left out of the GLB:", [t["name"] for t in SU["tags"] if not t["visible"]] or "none")
+    for v in SU["views"]:
+        kind = "perspective, vertical fov %.1f" % v["fov_v_deg"] if v["perspective"] else "parallel projection"
+        say("  view %-30s %s%s" % (v["name"][:30], kind, ", two-point" if v.get("two_point_perspective") else ""))
+    if SU_VIEW is None:
+        say("  No view named %r in sketchup.json." % A.view)
+    elif not SU_VIEW["perspective"]:
+        say("  The view %r is a parallel projection, a plan or an elevation. A photo needs a perspective" % SU_VIEW["name"])
+        say("  view: ask the user to frame the shot in SketchUp (Camera > Perspective), then read the camera")
+        say("  again with RenderInteriorExport.run(out, glb: false).")
+    elif SU_VIEW.get("two_point_perspective"):
+        say("  The view %r uses two-point perspective. render_lib has no lens shift: expect verticals to lean." % SU_VIEW["name"])
+
+    say("")
+    say("=== MATERIALS AS SKETCHUP HAS THEM (visible area; the finish is there only if set in Enscape) ===")
+    for m in SU["materials"]:
+        e = m.get("enscape")
+        if e:
+            finish = "rough %.2f metal %.2f" % (e.get("Roughness", 0.5), e.get("Metallic", 0.0))
+            if e.get("IsSolidGlass") == "true" or e.get("Opacity", 1.0) < 0.95:
+                finish += " GLASS opacity %.2f" % e.get("Opacity", 1.0)
+            if e.get("EmissiveStrength", 0.0) > 0:
+                finish += " GLOWS %s x%s" % (e.get("EmissiveColor"), e.get("EmissiveStrength"))
+        else:
+            finish = "no finish data"
+        tex = m.get("texture")
+        look = ("tex %s, repeat %.2fx%.2f m" % (tex["file"][:22], tex["repeat_m"][0], tex["repeat_m"][1]) if tex
+                else "rgb %s" % (m["color"],))
+        # Nothing to go on: a plain colour, a name that says nothing, no Enscape data, and big enough to show.
+        ask = not e and not tex and GENERIC_RE.match(m["name"]) and m["area_m2"] >= 0.5
+        row = dict(m, glb_name=glb_name(m), ask=bool(ask))
+        su_rows.append(row)
+        label = m["name"] + (" = " + row["glb_name"] if row["glb_name"] not in (None, m["name"]) else "")
+        say("%-4s%-34s %7.2f m2  %-28s %-42s tags %s | in %s" % (
+            "ASK" if ask else "", label[:34], m["area_m2"], finish, look[:42], m["tags"][:3], (m["components"] or m["in"])[:3]))
+    d = SU.get("default_material")
+    if d:
+        say("    %-34s %7.2f m2  SketchUp's default material: no colour and no finish. tags %s" % (
+            "<default>", d["area_m2"], d["tags"][:4]))
+    missing = sorted(glb_names - {r["glb_name"] for r in su_rows})
+    if missing:
+        say("in the GLB but not in sketchup.json:", missing)
+    say("ASK marks a surface with a plain colour, a name that says nothing and no Enscape data: the model")
+    say("does not say what it is. Ask the user about those only. For the rest, the name, the texture (its")
+    say("file name too) and the Enscape numbers are the spec.")
+
+    say("")
+    say("=== LIGHT FIXTURE HINTS FROM SKETCHUP (components that look like lamps, by name or plugin data) ===")
+    for h in SU.get("light_hints", []):
+        say("  %-40s x%-3d (%s) at %s" % (h["component"][:40], h["count"], h["why"], h["positions_m"][:4]))
+    if not SU.get("light_hints"):
+        say("  none")
 
 # --------------------------------------------------------------------------- big surfaces
 say("")
@@ -313,7 +411,8 @@ if A.eye and A.target:
     cam.location = eye
     cam.rotation_euler = d.to_track_quat("-Z", "Y").to_euler()
     scene.camera = cam
-    scene.render.resolution_x, scene.render.resolution_y = 1400, 788
+    aspect = SU_VIEW["aspect"] if SU_VIEW else 1400 / 788
+    scene.render.resolution_x, scene.render.resolution_y = 1400, round(1400 / aspect)
     scene.render.filepath = os.path.join(A.out, "view_camera.png")
     bpy.ops.render.render(write_still=True)
     inside = all(mn[i] <= eye[i] <= mx[i] for i in range(3))
@@ -329,11 +428,12 @@ if A.eye and A.target:
     else:
         say("  The camera is inside the room.")
 else:
-    say("no camera given: pass --eye and --target from the Ruby console line to check the framing")
+    say("no perspective camera: pass --sketchup, or --eye and --target from the Ruby console line, to check the framing")
 
 with open(os.path.join(A.out, "report.txt"), "w", encoding="utf-8") as f:
     f.write("\n".join(LINES) + "\n")
 with open(os.path.join(A.out, "report.json"), "w", encoding="utf-8") as f:
     json.dump({"file": os.path.basename(A.glb), "min": mn, "max": mx, "triangles": tris, "mirrored_fixed": mirrored,
-               "materials": mat_rows, "coplanar": pairs, "camera": cam_info}, f, indent=1, ensure_ascii=False)
+               "materials": mat_rows, "coplanar": pairs, "camera": cam_info,
+               "sketchup_view": SU_VIEW, "sketchup_materials": su_rows}, f, indent=1, ensure_ascii=False)
 print("REPORT", os.path.join(A.out, "report.txt"))

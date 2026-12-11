@@ -7,6 +7,10 @@
 *.dae
 *.blend
 *.blend1
+# Written by sketchup_export.rb: the model's title, cameras and materials, and a view of it.
+sketchup.json
+sketchup.json.tmp
+ref/
 out/
 inspect/
 __pycache__/

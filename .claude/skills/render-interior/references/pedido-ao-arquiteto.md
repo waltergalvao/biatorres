@@ -1,5 +1,7 @@
 # Pedido de exportação do SketchUp
 
+Só é preciso quando o modelo não está aberto no SketchUp desta máquina. Com o SketchUp aberto aqui, a skill exporta o modelo, a câmera e os materiais sozinha (passo 1, caminho A).
+
 Mensagem para enviar a quem tem o modelo no SketchUp. Copie o bloco abaixo.
 
 ```text

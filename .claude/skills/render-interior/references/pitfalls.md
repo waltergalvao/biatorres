@@ -13,7 +13,10 @@ Everything here happened on a real project. Read it before the first preview, an
 | White blobs where a part should be dark | SketchUp's default material exports as "no material", then gets wall paint | Catch those parts by zone before `rl.paint_unassigned` (feet, end caps, trims) |
 | A thin strip crossing the floor | Skirting boards left behind by walls hidden for the view | Hide the strip. Do not rebuild the wall |
 | Fixtures in the wrong colour | Library components keep their own finish, such as copper spotlights | Follow the spec, and say so in the report |
-| No cameras and no lights in the file | SketchUp exports neither | Camera from the Ruby console line. Lamps from materials named after them, such as "3000Kelvins" |
+| No cameras and no lights in the file | SketchUp exports neither | Camera from `sketchup.json` or the Ruby console line. Lamps from materials named after them, such as "3000Kelvins" |
+| The camera view shows the room from above or dead flat | The view on screen was a plan or an elevation, in parallel projection | Ask the user to frame the shot with Camera > Perspective, then read the camera again |
+| Walls block a view that is open in SketchUp | A section cut was on screen. The GLB is never cut | `rl.sketchup_camera` looks through the first wall. Hide other parts in the scene script, and say so |
+| A material in the report is called `*44` | SketchUp's automatic names change on export: `Material44` becomes `*44` | The report pairs them. Use the GLB name in the scene script |
 
 In the inspector's two views, materials without a texture show as flat gray. That is the viewer, not the model.
 

@@ -6,7 +6,7 @@ render/sala-de-estar/scene.py is a complete worked example of each technique.
     blender -b --factory-startup --python render/<project>/scene.py -- --quality preview
     blender -b --factory-startup --python render/<project>/scene.py -- --quality final --name <view>_final --set grain=0.009
 
-The model is not in git. Put the .glb in this folder or pass --glb.
+The model is not in git. sketchup_export.rb writes model.glb into this folder; or put a .glb here, or pass --glb.
 
 Material spec confirmed by the user on <date>:
   TODO  <surface>   <material, finish>
@@ -22,11 +22,12 @@ import bpy  # noqa: E402,F401
 import render_lib as rl  # noqa: E402
 
 CFG = rl.start(__file__, dict(
-    # TODO camera: paste the three vectors and the fov from the SketchUp Ruby console line (inches).
+    # TODO camera, in inches: from sketchup.json (views: "active" or the scene), or from the SketchUp
+    # Ruby console line. Copy the numbers here: sketchup.json is not in git.
     eye_in=(0.0, 0.0, 0.0),
     target_in=(0.0, 0.0, 0.0),
     fov_v_deg=35.0,
-    res=(1600, 900),  # TODO the "view=" size from the console line, so the framing matches SketchUp
+    res=(1600, 900),  # TODO 1600 wide at the view's "aspect" (or the "view=" size), so the framing matches SketchUp
     # TODO daylight: the direction the sun TRAVELS, pointing from the window into the room, and down.
     # Mark it as an assumption unless the user gave the orientation or a time of day.
     sun_dir=(0.86, -0.28, -0.42),
@@ -50,7 +51,8 @@ M = rl.M
 #   bpy.data.objects["<name>"].hide_render = True
 
 # --------------------------------------------------------------------------- materials
-# TODO one block per surface in the confirmed spec. Keep the architect's textures.
+# TODO one block per surface in the spec. Keep the architect's textures. Where the inspection report
+# gives Enscape numbers, start from them: rough=<roughness>, and Metallic=<metal> for metals.
 #
 # Wood, stone, fabric that have a texture in the model:
 #   rl.retexture("<material name prefix>", rough=0.4, rough_var=0.06, bump_strength=0.12, bump_dist=0.0006,
