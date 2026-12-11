@@ -1,6 +1,5 @@
-// Instagram posts, one per service, rendered at /social/[slug] and exported to PNG with
-// `npm run social:export`. Prices come from the service data so the posts never disagree with
-// the site.
+// Instagram posts, one per service, used by the feed in src/data/feed.ts. No prices: the posts
+// say who each service is for, and the prices stay on the site.
 //
 // Format: 1080×1350 (4:5), the tallest feed post. The profile grid shows a 3:4 crop of it
 // (about 34 px cut on each side), so keep content at least 64 px from the left and right edges.
@@ -20,8 +19,8 @@ export type SocialPost = {
   /** Unsplash photo id (the service's hero photo). */
   image: string
   imageAlt: string
-  /** `note` is a small line under the price; `highlight` replaces it with a large figure. */
-  price: { pre?: string; value: string; unit: string; note?: string; highlight?: { label: string; value: string } }
+  /** Dark card over the photo: who the service is for. */
+  card: { eyebrow: string; text: string }
   features: string[]
   cta: string
 }
@@ -35,7 +34,7 @@ export const socialPosts: SocialPost[] = [
     tag: 'Online · por ambiente',
     image: s.consultoria.hero.image,
     imageAlt: s.consultoria.hero.imageAlt,
-    price: { pre: 'A partir de', value: s.consultoria.price.value, unit: 'por ambiente', note: 'Quarto R$ 450 · Cozinha R$ 600' },
+    card: { eyebrow: 'Para quem é', text: 'Quem vai mobiliar e decorar um ambiente, sem obra.' },
     features: ['Briefing por vídeo', 'Moodboard, cores e materiais', 'Planta com a posição dos móveis', 'Orientação de móveis'],
     cta: 'Chame no WhatsApp e comece pelo seu ambiente',
   },
@@ -45,7 +44,7 @@ export const socialPosts: SocialPost[] = [
     tag: 'Com imagens 3D',
     image: s['projeto-por-ambiente'].hero.image,
     imageAlt: s['projeto-por-ambiente'].hero.imageAlt,
-    price: { pre: 'A partir de', value: s['projeto-por-ambiente'].price.value, unit: 'por m²', note: 'Mínimo de R$ 1.500 por projeto' },
+    card: { eyebrow: 'Para quem é', text: 'Quem vai reformar a cozinha, o banheiro ou a sala.' },
     features: ['Imagens 3D realistas', 'Marcenaria e bancadas detalhadas', 'Iluminação e revestimentos', `Suporte à obra por ${support.questionsDays} dias`],
     cta: 'Chame no WhatsApp e mande a planta do cômodo',
   },
@@ -55,12 +54,7 @@ export const socialPosts: SocialPost[] = [
     tag: 'Todos os ambientes',
     image: s['apartamento-completo'].hero.image,
     imageAlt: s['apartamento-completo'].hero.imageAlt,
-    price: {
-      pre: 'A partir de 10x de',
-      value: s['apartamento-completo'].price.value,
-      unit: 'R$ 160 por m�',
-      highlight: { label: 'Para apês de até', value: '60 m²' },
-    },
+    card: { eyebrow: 'Para quem é', text: 'Studios e apês de até 60 m², com todos os ambientes.' },
     features: ['Um conceito só, do início ao fim', 'Até 10 imagens 3D', 'Pronto antes das chaves', 'Memorial e caderno técnico'],
     cta: 'Chame no WhatsApp e mande a planta do apê',
   },

@@ -5,18 +5,16 @@ import { POST_SIZE, SOCIAL_HANDLE, type SocialPost } from '@/data/social'
 import { WhatsAppIcon } from '../WhatsAppIcon'
 import { Monogram } from '../Monogram'
 
-/** Keeps "R$ 450" and "10x de" from breaking across lines. */
-const nbsp = (text: string) => text.replace(/(R\$|\d+x de|de) /g, '$1 ')
-
 /**
  * One Instagram post at its real size (1080×1350). Same language as the site: linen ground, the
- * service photo, the title in Fraunces with an italic terracotta word, the dark price card from
+ * service photo, the title in Fraunces with an italic terracotta word, the dark card from
  * the home hero, a check list and one action. Every color comes from the design tokens.
  */
 export function PostArtboard({ post, id }: { post: SocialPost; id?: string }) {
   return (
     <div
       id={id}
+      data-artboard
       className="relative overflow-hidden bg-linen font-sans text-ink"
       style={{ width: POST_SIZE.width, height: POST_SIZE.height }}
     >
@@ -40,24 +38,10 @@ export function PostArtboard({ post, id }: { post: SocialPost; id?: string }) {
         </span>
       </div>
 
-      {/* Price card, overlapping the photo like the home hero */}
-      <div className="absolute right-[104px] top-[620px] w-[400px] rounded-[28px] bg-ink px-9 pb-7 pt-8 text-linen shadow-[0_30px_60px_-30px_rgb(var(--color-ink)/0.7)]">
-        {post.price.pre && (
-          // "A PARTIR DE" in caps like the site's eyebrows; "10x de" keeps its lowercase x.
-          <p className={`font-semibold text-ochre ${/\d/.test(post.price.pre) ? 'text-[19px] tracking-[0.04em]' : 'text-[15px] uppercase tracking-[0.18em]'}`}>
-            {post.price.pre}
-          </p>
-        )}
-        <p className="mt-2 whitespace-nowrap font-display text-[88px] leading-none tracking-[-0.03em] tabular">{nbsp(post.price.value)}</p>
-        <p className="mt-2 text-[20px] text-mist">{post.price.unit}</p>
-        {post.price.highlight ? (
-          <p className="mt-5 flex items-baseline justify-between gap-4 border-t border-linen/15 pt-4">
-            <span className="whitespace-nowrap text-[20px] text-mist">{post.price.highlight.label}</span>
-            <span className="whitespace-nowrap font-display text-[56px] leading-none tracking-[-0.02em] text-ochre">{post.price.highlight.value}</span>
-          </p>
-        ) : (
-          post.price.note && <p className="mt-5 border-t border-linen/15 pt-4 text-[17px] leading-snug text-mist">{nbsp(post.price.note)}</p>
-        )}
+      {/* Who the service is for, in a dark card overlapping the photo like the home hero */}
+      <div className="absolute right-[104px] top-[548px] w-[440px] rounded-[28px] bg-ink px-9 pb-9 pt-8 text-linen shadow-[0_30px_60px_-30px_rgb(var(--color-ink)/0.7)]">
+        <p className="text-[15px] font-semibold uppercase tracking-[0.18em] text-ochre">{post.card.eyebrow}</p>
+        <p className="mt-4 font-display text-[36px] leading-[1.12] tracking-[-0.015em]">{post.card.text}</p>
       </div>
 
       {/* Title */}
