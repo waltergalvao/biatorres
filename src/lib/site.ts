@@ -7,8 +7,8 @@ import { audienceHref, audienceOrder, audiences } from '@/data/audiences'
 export const SITE_DOMAIN = 'beatriztorres.com.br'
 export const SITE_URL = `https://${SITE_DOMAIN}`
 
-export const WHATSAPP_NUMBER = '5511945728221'
-export const WHATSAPP_DISPLAY = '+55 (11) 94572-8221'
+export const WHATSAPP_NUMBER = '5511947154283'
+export const WHATSAPP_DISPLAY = '+55 (11) 94715-4283'
 // TODO(owner): confirm this mailbox exists on the domain.
 export const EMAIL = `contato@${SITE_DOMAIN}`
 
