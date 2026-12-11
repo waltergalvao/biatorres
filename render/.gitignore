@@ -1,0 +1,12 @@
+# Client models, Blender files and renders stay out of git.
+# Only the scene scripts (render/<project>/scene.py) are tracked.
+*.glb
+*.gltf
+*.skp
+*.fbx
+*.dae
+*.blend
+*.blend1
+out/
+inspect/
+__pycache__/

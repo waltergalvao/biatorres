@@ -69,3 +69,20 @@ npm run indexnow -- --all       # every page, e.g. after changing prices
 ```
 
 The key file is `public/eef4f03111b1a8f9df1666c2a7ca61b6.txt`; it must stay published for submissions to be accepted.
+
+## Renders
+
+Photorealistic stills of a project are rendered with Blender from the SketchUp model. In Claude Code, run `/render-interior` (`.claude/skills/render-interior/SKILL.md`): it inspects the exported model, asks about materials, lamps and light before building anything, then writes a scene script, previews and renders.
+
+- Needs [Blender](https://www.blender.org/download/) 5.2 or newer on the PATH. A GPU makes a final frame take minutes instead of an hour.
+- Each project is one script, `render/<project>/scene.py`. `render/sala-de-estar/scene.py` is the worked example.
+- Models (`.glb`), `.blend` files and rendered images are ignored by `render/.gitignore`. They are large and belong to clients, so copy them between machines by hand.
+
+```bash
+# look at a model before building a scene (changes nothing)
+blender -b --factory-startup --python .claude/skills/render-interior/scripts/inspect_model.py -- --glb "<model.glb>" --out render/<project>/inspect
+
+# quick preview, then the full-size image
+blender -b --factory-startup --python render/<project>/scene.py -- --quality preview
+blender -b --factory-startup --python render/<project>/scene.py -- --quality final --name <view>_final --set grain=0.009
+```
