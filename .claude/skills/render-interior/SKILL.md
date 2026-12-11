@@ -26,7 +26,46 @@ What a client must be able to trust: every object is where the architect put it,
 
 `render/.gitignore` keeps models, `sketchup.json`, reference images, `.blend` files and renders out of git. Only scene scripts are committed. Client models are large and private.
 
-If the `blender-core`, `blender-rendering` or `blender-lighting-lookdev` skills are installed, use them for Blender API questions. This skill does not depend on them.
+## The general Blender skills
+
+Nine skills from [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) are installed beside this one in `.claude/skills/`. They are MIT licensed and were copied unchanged from commit `6a3a46f` (2026-12-07). They hold Blender technique. This skill holds the workflow and the rules for a client's project.
+
+When the two disagree, this skill wins. It adds no objects, it follows the architect's spec, and its house look stays the default.
+
+| Skill | What to take from it | Step |
+| --- | --- | --- |
+| `blender-core` | bpy rules and the 5.x API changes. Read it when a script fails with `AttributeError` or `KeyError` | any |
+| `blender-asset-qa` | `qa_check.py` with `profile="render"` on the imported model, to find z-fighting, flipped normals and floating parts | 2 |
+| `blender-time-of-day` | Sun height and colour for each time of day, and real lamp values in `references/light-values.md` | 3, 4 |
+| `blender-pbr-materials` | The material rules: metallic is 0 or 1, albedo stays in range, colour spaces are right, roughness varies. `build_pbr_material.py` wires a downloaded texture set | 4 |
+| `blender-texturing` | `smart_material.py` for roughness breakup and a trace of dust or grime | 4 |
+| `blender-hardsurface-modeling` | `apply_stack.py`, which puts a real Bevel with hardened normals on joinery and worktops seen up close | 4 |
+| `blender-lighting-lookdev` | The interior recipe (sky through the windows plus portal lights in the openings), HDRI use, and the camera rules | 2, 4 |
+| `blender-simulation` | Classic cloth, to drape curtains, throws and bedding that are already in the model, instead of flat sheets | 4 |
+| `blender-rendering` | Cycles quality levers, colour management and the 5.x compositor API, for when a setting in `render_lib.py` needs changing | 5, 6 |
+
+### Calling their scripts from the scene script
+
+Each of their scripts exposes `run(**kw) -> dict`. Import it in `render/<project>/scene.py` after the model is in and the `render_lib` materials are assigned:
+
+```python
+SKILLS = os.path.join(HERE, "..", "..", ".claude", "skills")
+for s in ("blender-asset-qa", "blender-texturing", "blender-hardsurface-modeling"):
+    sys.path.insert(0, os.path.join(SKILLS, s, "scripts"))
+import qa_check, smart_material, apply_stack  # noqa: E402
+print(qa_check.run(objects=[o.name for o in bpy.data.objects if o.type == "MESH"], profile="render"))
+```
+
+Print what each call returns, and read it before going on.
+
+**Do not use** these scripts in this workflow:
+
+- `scene_mood.py`: it replaces the world and the sun that `render_lib` builds. Take its numbers, not the script.
+- `turntable.py`: it is a rig for presenting a single object.
+- `decal.py`: it adds objects.
+- `render_batch.py`: `render_lib` already renders. Use its settings only as a reference.
+
+**Do not touch** the skill folders. To update them, copy a newer commit over them and record it in the line above.
 
 ## Step 1. Check the machine and get the model
 
@@ -98,6 +137,10 @@ With `--sketchup` the report has three more sections:
 RenderInteriorExport.run("<repo>/render/<project>", glb: false)
 ```
 
+**A photo is taken from inside the room.** If `view_camera.png` shows cut walls, a slab seen edge-on or empty space around the room, the camera is outside it, and the image will read as a model, however good the light. Say so and propose a camera inside, following the camera rules in `blender-lighting-lookdev`: 24 to 35 mm, camera level, verticals straight (use lens shift, never tilt). Render the outside view only if the user wants that view.
+
+**Check the geometry.** Run `blender-asset-qa` on the model with the render profile. SketchUp models often have two faces in the same place (z-fighting, seen as flicker or stripes) and faces facing the wrong way. List what it finds next to the report. Fix in the scene script only what shows from the camera, and never change the model in SketchUp.
+
 ## Step 3. Settle the spec, asking only what the model does not answer
 
 **Do not write the scene script yet.** First fill in the materials table, one row per surface visible from the camera:
@@ -118,7 +161,7 @@ RenderInteriorExport.run("<repo>/render/<project>", glb: false)
 
 **Then the questions SketchUp cannot answer**, leaving out any the user or the model already settled:
 
-- **Lamps.** Which fixtures are real, are they on or off in this image, and what is their colour temperature in kelvin? Say what the model suggests: a material that glows in Enscape, or a name such as "3000Kelvins".
+- **Lamps.** Which fixtures are real, are they on or off in this image, and what is their colour temperature in kelvin? Say what the model suggests: a material that glows in Enscape, or a name such as "3000Kelvins". For the wattage, use the values in `blender-time-of-day/references/light-values.md`.
 - **Daylight.** Which way does the window face, or what time of day should it feel like? Are the curtains sheer or opaque, open or closed? Skip the first part if north is set in the model.
 - **Look.** Is there a reference image for the light? If not, describe the house look (see below) and ask if it suits.
 - **Model oddities.** Whatever the inspection turned up that needs a decision: a view that looks through a wall, a section cut the GLB does not have, placeholder furniture.
@@ -142,6 +185,15 @@ Copy `scripts/scene_template.py` to `render/<project>/scene.py` and fill it in, 
 - Find objects by material name prefix, by an ancestor's name, or by a bounding-box zone read from the report. Raw object names such as `3DGeom-906` are a last resort.
 - Print a count for every group you reassign, and compare it with what you expect.
 - Record the spec, and mark each assumption and each departure from the model with a comment. The next person reads the script, not this conversation.
+
+What usually makes a render look rendered is a surface that is too clean, too even and too sharp. These steps fix that, each with a general skill:
+
+- **Materials.** Check each one against the rules in `blender-pbr-materials`. Metallic is 0 or 1. Base colour has no shadows baked in. Data maps are `Non-Color`. Roughness is never one flat number.
+- **Wear.** `smart_material.run(objects=..., breakup=0.3, dust=0.05, grime=0.05)` gives roughness variation and a trace of dirt where it settles. The apartment is new, so leave `wear` and `rust` at 0 unless the spec says the material is aged. SketchUp's low-poly furniture smears the curvature mask: when the result carries a `note`, keep `breakup` alone. Look at a close-up before keeping it.
+- **Edges.** Edges seen up close (worktops, cabinet doors, shelves) get `apply_stack.run(objects=..., preset="midpoly", width=0.002)`: 2 mm for joinery, 3 to 5 mm for stone. Try one object first. If the bevel comes out blobby or torn, which happens with unwelded SketchUp geometry, use the shading-only bevel in `render_lib` (`bevel=` on the material).
+- **Fabric.** Curtains, throws and bedding already in the model can be draped with classic cloth (`blender-simulation`, preset `cotton` or `silk` for sheers, the rod as collider). Bake, apply, then render.
+- **Window light.** Add portal lights in the window openings, as in the interior recipe of `blender-lighting-lookdev`. They cut noise and make daylight fall off across the room as it does in a photo.
+- **Textures and HDRIs.** When a texture from the model is too small or blurry up close, offer a CC0 set (Poly Haven, ambientCG) of the same material, and wire it with `build_pbr_material.py`. Ask before downloading, and name every replacement in the report.
 
 ## Step 5. Preview, look, fix
 
