@@ -2,7 +2,6 @@
 
 import { useState } from 'react'
 import { Download } from 'lucide-react'
-import { POST_SIZE } from '@/data/social'
 
 /**
  * Saves posts as PNG in the browser, from the artboards on the page (no export script needed).
@@ -16,7 +15,7 @@ async function savePng(slug: string) {
   await document.fonts.ready
   // includeQueryParams: every photo is /_next/image?url=…, so without it html-to-image's cache
   // treats them all as one file and every post gets the first post's photo.
-  const options = { width: POST_SIZE.width, height: POST_SIZE.height, pixelRatio: 1, cacheBust: true, includeQueryParams: true }
+  const options = { width: node.offsetWidth, height: node.offsetHeight, pixelRatio: 1, cacheBust: true, includeQueryParams: true }
   // The first pass loads fonts and photos into the clone; the second one has them all.
   await toPng(node, options)
   const dataUrl = await toPng(node, options)

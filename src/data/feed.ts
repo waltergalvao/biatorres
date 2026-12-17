@@ -1,35 +1,41 @@
-// The first nine Instagram posts, in the order they go out, with the slides of each carousel and
-// the caption. Rendered at /social (review page) and /social/[slug] (real size, for export), and
-// exported to PNG with `npm run social:export`.
+// The Instagram posts, in the order they go out, with the slides of each carousel and the
+// caption: the services and how it works, the welcome row, then a kitchen between two travel posts.
+// Rendered at /social (review page) and /social/[slug] (real size, for export), and exported to
+// PNG with `npm run social:export`.
 //
 // The profile grid shows the newest post at the top left, so the posting order is the grid read
-// from the bottom right to the top left. `grid` below is the grid as it looks once all nine are
-// out; the top row is one continuous banner (hello · portrait · about).
+// from the bottom right to the top left. `grid` below is the grid as it looks once all are out;
+// the welcome row is one photo across three posts (OiFileira). It stays in one row only while the
+// number of posts newer than it is a multiple of three, so after it posts go out three at a time.
 //
 // Photos of Beatriz's own work come from src/data/work.ts, so the alt texts match the site.
 
 import { work } from './work'
 import { socialPosts, type SocialPost } from './social'
 import { support } from './support'
-import { SITE_DOMAIN, WHATSAPP_DISPLAY } from '@/lib/site'
+import { WHATSAPP_DISPLAY } from '@/lib/site'
 
-export type FeedImage = { src: string; alt: string }
+/** `fit: 'contain'` shows the whole image on white, for drawings; photos fill their frame. */
+export type FeedImage = { src: string; alt: string; fit?: 'contain' }
 export type ChipImage = FeedImage & { chip: string }
 
 export type Slide =
   /** A service post from src/data/social.ts, unchanged. */
   | { kind: 'service'; post: SocialPost }
-  /** The three tiles of the welcome banner. */
-  | { kind: 'hello' }
-  | { kind: 'portrait' }
-  /** How Beatriz works: the three principles from the about page. */
-  | { kind: 'method' }
+  /** One post of the welcome row: the photo of Beatriz in the middle, the garden continued on each side. */
+  | { kind: 'oi'; part: 'esquerda' | 'centro' | 'direita' }
   /** First slide of a carousel: the tile shown in the grid. */
   | { kind: 'cover'; image: FeedImage; chip: string; title: [string, string]; facts: string }
+  /** First slide of a finished project: the room full bleed, marked as done, so it does not look like a service. */
+  | { kind: 'project'; image: FeedImage; tag: string; title: [string, string] }
+  /** First slide of a travel post: Beatriz at a building, full bleed, the place and the title on top. */
+  | { kind: 'place'; image: FeedImage; place: string; title: [string, string] }
   /** One photo with a sentence under it. */
   | { kind: 'photo'; image: ChipImage; text: string }
   /** Two photos of the same corner side by side (3D and finished). */
   | { kind: 'compare'; eyebrow: string; title: string; left: ChipImage; right: ChipImage; text: string }
+  /** A drawing of the project (plan or elevation) above a photo of the same wall, or alone. */
+  | { kind: 'drawing'; eyebrow: string; title: string; drawing: ChipImage; photo?: ChipImage; photoPosition?: string; text: string }
   /** A photo and a short list. */
   | { kind: 'details'; eyebrow: string; title: string; image: ChipImage; items: string[] }
   /** Numbered steps, up to three per slide. */
@@ -39,7 +45,7 @@ export type Slide =
 
 export type FeedPost = {
   slug: string
-  /** Posting order, 1 to 9. */
+  /** Posting order, from 1. */
   order: number
   /** Short name, shown in the header of each slide and on the review page. */
   label: string
@@ -55,27 +61,34 @@ function photo(src: string, chip: string): ChipImage {
   throw new Error(`Photo ${src} is not in src/data/work.ts`)
 }
 
+/**
+ * An image that is only on Instagram, not on the site: build photos and drawings of a project.
+ * Drawings take `fit: 'contain'` so they are never cropped.
+ */
+const file = (src: string, alt: string, chip: string, fit?: 'contain'): ChipImage => ({ src, alt, chip, fit })
+
+const oiTags = '#arquiteturadeinteriores #arquiteta #projetodeinteriores #designdeinteriores #projetoonline'
+
+const cozinhaTags = '#arquiteturadeinteriores #projetodeinteriores #cozinhaplanejada #marcenariasobmedida #projetoexecutivo'
+
 const service = (slug: SocialPost['slug']): Slide => {
   const post = socialPosts.find((p) => p.slug === slug)
   if (!post) throw new Error(`No service post ${slug}`)
   return { kind: 'service', post }
 }
 
-const hashtags = '#arquiteturadeinteriores #apartamentopequeno #projetodeinteriores #studio #primeiroape'
+// Instagram takes at most 5 hashtags per post (since December 2025), so every caption ends with exactly 5.
+const hashtags = '#arquiteturadeinteriores #apartamentopequeno #projetodeinteriores #primeiroape #projetoonline'
+
+const pilarTags = '#arquiteturadeinteriores #projetodeinteriores #apartamentopequeno #parkguell #barcelona'
+
+const lisboaTags = '#arquiteturadeinteriores #arquiteta #arquitetura #lisboa #mosteirodosjeronimos'
 
 /**
  * Posted as the first comment on every post and pinned: the phone stays out of the images and
  * the captions, and the bio carries the WhatsApp link.
  */
-export const FIRST_COMMENT = `Para conversar sobre o seu projeto, me chame no WhatsApp: ${WHATSAPP_DISPLAY}. O link também está na bio, e os serviços estão em ${SITE_DOMAIN}.`
-
-const projetoCta = (room: string): Slide => ({
-  kind: 'cta',
-  eyebrow: 'Projeto por ambiente',
-  title: ['Vai reformar', room],
-  text: 'Me chame no WhatsApp pelo link da bio. A gente conversa sobre o ambiente e eu explico como o projeto funciona no seu caso.',
-  send: ['A planta ou as medidas do ambiente', 'Fotos de como ele está hoje', 'A cidade onde fica o imóvel'],
-})
+export const FIRST_COMMENT = `Vamos conversar? WhatsApp ${WHATSAPP_DISPLAY.replace('+55 ', '')} ou pelo link da bio.`
 
 export const feed: FeedPost[] = [
   {
@@ -165,169 +178,186 @@ Arraste para ver as etapas.
 
 ${hashtags}`,
   },
+  // The welcome row: one photo across three posts (src/components/social/OiFileira.tsx).
   {
-    slug: 'sala-painel-de-madeira',
+    slug: 'oi-tetos',
     order: 5,
-    label: 'Sala com painel de madeira',
-    slides: [
-      {
-        kind: 'cover',
-        image: photo('/trabalhos/sala/painel-pronta.jpg', ''),
-        chip: '3D, obra e pronta',
-        title: ['Sala com', 'painel de madeira'],
-        facts: 'Projeto por ambiente · estar e jantar',
-      },
-      {
-        kind: 'photo',
-        image: photo('/trabalhos/sala/estar-pronta.jpg', 'Pronta'),
-        text: 'Estar e jantar dividem o mesmo ambiente. Faltava um lugar certo para a TV, espaço para guardar e um desenho que unisse os dois lados.',
-      },
-      {
-        kind: 'compare',
-        eyebrow: 'Painel da TV',
-        title: 'Do 3D à sala pronta',
-        left: photo('/trabalhos/sala/painel-3d.jpg', 'Projeto 3D'),
-        right: photo('/trabalhos/sala/painel-pronta.jpg', 'Pronta'),
-        text: 'A TV ficou num painel de madeira do piso ao teto. O rack é suspenso e tem luz embaixo.',
-      },
-      {
-        kind: 'photo',
-        image: photo('/trabalhos/sala/painel-obra.jpg', 'Em obra'),
-        text: 'O painel já instalado e o rack ainda em montagem.',
-      },
-      {
-        kind: 'compare',
-        eyebrow: 'Prateleiras e jantar',
-        title: 'O rack que vira aparador',
-        left: photo('/trabalhos/sala/estante-3d.jpg', 'Projeto 3D'),
-        right: photo('/trabalhos/sala/estante-pronta.jpg', 'Pronta'),
-        text: 'O rack corre pela parede inteira e continua como aparador do jantar, com prateleiras acima. O pilar ganhou revestimento de pedra.',
-      },
-      projetoCta('um cômodo?'),
-    ],
-    caption: `Nesta sala, estar e jantar dividem o mesmo ambiente. Faltava um lugar certo para a TV, espaço para guardar e um desenho que unisse os dois lados.
+    label: 'Oi · direita',
+    slides: [{ kind: 'oi', part: 'direita' }],
+    caption: `Duas manias minhas.
 
-A TV ficou num painel de madeira do piso ao teto. O rack é suspenso, corre pela parede inteira e continua como aparador no jantar, com prateleiras acima. O pilar do meio ganhou revestimento de pedra.
+A primeira: em viagem, eu olho pra cima. Igreja, palácio, estação de trem: metade das minhas fotos é de teto. É onde a arquitetura mais se arrisca, e eu sempre volto com alguma ideia de luz, de altura ou de material.
 
-Arraste para comparar o 3D, a obra e a sala pronta, do mesmo ângulo.
+A segunda: explicar tudo sem arquitetês. O projeto pode ser técnico, a conversa não precisa ser.
 
-Projeto por ambiente.
+Estes três posts formam uma foto só: veja no perfil.
 
-${hashtags} #marcenariasobmedida`,
+${oiTags}`,
   },
   {
-    slug: 'cozinha-em-grafite',
+    slug: 'oi-beatriz',
     order: 6,
-    label: 'Cozinha em grafite',
+    label: 'Oi, eu sou a Beatriz',
+    slides: [{ kind: 'oi', part: 'centro' }],
+    caption: `Oi, eu sou a Beatriz! Arquiteta de interiores.
+
+Faço projetos online, para clientes de qualquer cidade. Você me manda a planta e fotos, a gente conversa por vídeo e eu entrego tudo pronto para comprar, reformar e montar.
+
+Por aqui você vai ver projetos reais, do desenho à obra pronta, e algumas coisas que eu aprendo no caminho (e nas viagens).
+
+Me conte nos comentários: o que você está planejando para a sua casa?
+
+${oiTags}`,
+  },
+  {
+    slug: 'oi-escuta',
+    order: 7,
+    label: 'Oi · esquerda',
+    slides: [{ kind: 'oi', part: 'esquerda' }],
+    caption: `Como eu trabalho, em duas frases.
+
+Escuta primeiro, desenha depois. Antes de qualquer traço, eu quero entender a sua rotina: quem cozinha, onde você trabalha, o que fica e o que sai.
+
+De olho em cada centímetro. A porta do armário que bate na cama, o sofá que não passa na porta do prédio: eu confiro cada medida antes de você comprar ou quebrar.
+
+Se quiser conversar sobre o seu projeto, o link do WhatsApp está na bio.
+
+${oiTags}`,
+  },
+
+  // The top row: the kitchen in the middle, with Beatriz on a trip on each side.
+  {
+    slug: 'viagem-park-guell',
+    order: 8,
+    label: 'Pilar',
     slides: [
       {
-        kind: 'cover',
-        image: photo('/trabalhos/cozinha/bancada-pronta.jpg', ''),
-        chip: 'Antes, 3D e pronta',
-        title: ['Cozinha', 'em grafite'],
-        facts: 'Projeto por ambiente · marcenaria sob medida',
+        kind: 'place',
+        image: { src: '/images/viagens/park-guell-colunas.jpg', alt: 'Beatriz sorrindo entre as colunas de pedra e mosaico da Sala Hipóstila do Park Güell, em Barcelona' },
+        place: 'Park Güell · Barcelona',
+        title: ['Esses pilares', 'nasceram para brilhar'],
       },
       {
         kind: 'photo',
-        image: photo('/trabalhos/cozinha/bancada-antes.jpg', 'Antes'),
-        text: 'Como a construtora entregou: só a bancada de granito. Um corredor comprido que precisava guardar muito sem parecer apertado.',
+        image: { src: '/images/viagens/park-guell-teto.jpg', alt: 'Teto da Sala Hipóstila do Park Güell visto de baixo: cúpulas brancas de mosaico, medalhões coloridos e o topo das colunas', chip: 'Park Güell' },
+        text: 'Na Sala Hipóstila, as colunas e o teto são cobertos de cacos de cerâmica e vidro. A estrutura virou o desenho do lugar.',
       },
       {
-        kind: 'compare',
-        eyebrow: 'Bancada em L',
-        title: 'Do 3D à cozinha pronta',
-        left: photo('/trabalhos/cozinha/bancada-3d.jpg', 'Projeto 3D'),
-        right: photo('/trabalhos/cozinha/bancada-pronta.jpg', 'Pronta'),
-        text: 'O mesmo canto no projeto e pronto: armários grafite, nicho de madeira e luz sob os armários.',
+        kind: 'cta',
+        eyebrow: 'Projeto por ambiente',
+        title: ['Tem um pilar', 'no meio do caminho?'],
+        text: 'Me chame no WhatsApp pelo link da bio. A gente conversa sobre o ambiente e eu explico como o projeto funciona no seu caso.',
+        send: ['A planta ou as medidas do ambiente', 'Fotos de como ele está hoje', 'A cidade onde fica o imóvel'],
       },
-      {
-        kind: 'compare',
-        eyebrow: 'Armários e nicho',
-        title: 'Armários até o teto',
-        left: photo('/trabalhos/cozinha/armarios-3d.jpg', 'Projeto 3D'),
-        right: photo('/trabalhos/cozinha/armarios-pronta.jpg', 'Pronta'),
-        text: 'O nicho de madeira com LED quebra a parede de portas escuras no meio do corredor.',
-      },
-      {
-        kind: 'compare',
-        eyebrow: 'Prateleiras deslizantes',
-        title: 'Eletrodomésticos à mão',
-        left: photo('/trabalhos/cozinha/prateleiras-3d.jpg', 'Projeto 3D'),
-        right: photo('/trabalhos/cozinha/prateleiras-pronta.jpg', 'Pronta'),
-        text: 'Os eletrodomésticos do dia a dia ficam em prateleiras que puxam para fora, já ligados na tomada.',
-      },
-      {
-        kind: 'details',
-        eyebrow: 'Detalhes',
-        title: 'O que fez tudo caber',
-        image: photo('/trabalhos/cozinha/temperos-3d.jpg', 'Projeto 3D'),
-        items: work[0].highlights,
-      },
-      projetoCta('a cozinha?'),
     ],
-    caption: `Esta cozinha chegou da construtora só com a bancada de granito. É um corredor comprido, e o pedido era guardar muito sem parecer apertado.
+    caption: `Esses pilares nasceram para brilhar. Mas nem todo pilar é assim, né?
 
-Os armários vão do piso ao teto em grafite fosco. No meio do corredor, um nicho de madeira com LED quebra a sequência de portas escuras. Os eletrodomésticos do dia a dia ficam em prateleiras que puxam para fora, já ligados na tomada, e os temperos ficam num porta-temperos de puxar ao lado da lava-louças.
+No Park Güell, em Barcelona, as colunas são a atração. O mosaico cobre a base delas e o teto, e é isso que todo mundo fotografa.
 
-Cada módulo foi resolvido no 3D antes de ir para a marcenaria. Arraste para ver o antes, o projeto e a cozinha pronta.
+Em casa, eu olho caso a caso. Tem lugar em que vale revestir o pilar ou deixar aparente, porque ele dá personalidade ao ambiente. E tem lugar em que ele só quebra a parede: se der para esconder, eu escondo, e a marcenaria ajuda muito nisso.
 
-Projeto por ambiente. Se a sua cozinha vai passar por reforma, me chame no WhatsApp.
+Arraste para ver o teto de perto.
 
-${hashtags} #cozinhaplanejada #marcenariasobmedida`,
+E o pilar da sua casa, você mostraria ou esconderia? Me conta aqui nos comentários.
+
+${pilarTags}`,
   },
+
+  // The kitchen in graphite: the drawings next to the finished room.
   {
-    slug: 'como-eu-projeto',
-    order: 7,
-    label: 'Como eu projeto',
-    slides: [{ kind: 'method' }],
-    caption: `Três palavras resumem como eu trabalho.
-
-Escuta. Antes de desenhar qualquer coisa, eu quero entender a sua rotina: quem cozinha, onde você trabalha, quem vem visitar, o que fica e o que sai. O projeto parte de como você vive.
-
-Medida. Em apartamento pequeno, 10 centímetros fazem diferença. É a porta do armário que bate na cama, o sofá que não passa na porta do prédio. Por isso eu confiro cada móvel e cada passagem antes de você comprar ou quebrar.
-
-Clareza. Você sabe o que vai receber antes de começar. E o projeto chega organizado, para comprar, reformar e montar sem precisar adivinhar nada.
-
-Se quiser conversar sobre o seu apê, o link do WhatsApp está na bio.
-
-${hashtags}`,
-  },
-  {
-    slug: 'retrato',
-    order: 8,
-    label: 'Retrato',
-    slides: [{ kind: 'portrait' }],
-    caption: `Prazer, Beatriz Torres, arquiteta de interiores.
-
-Este perfil é sobre apartamento pequeno: como fazer caber o que você precisa sem a casa parecer apertada. Vou mostrar projetos reais, com o 3D e a obra pronta lado a lado, e o que eu aprendo resolvendo studios e apês de até 60 m².
-
-Me conte nos comentários: você mora em studio, acabou de pegar as chaves ou está preparando um imóvel para alugar?`,
-  },
-  {
-    slug: 'ola',
+    slug: 'cozinha-do-desenho',
     order: 9,
-    label: 'Olá',
-    slides: [{ kind: 'hello' }],
-    caption: `Olá, eu sou a Beatriz. Sou arquiteta e faço projeto de interiores para apartamentos pequenos: studios, primeiro apê e imóveis de até 60 m², para morar ou para alugar.
+    label: 'Do desenho à obra',
+    slides: [
+      {
+        kind: 'project',
+        image: file('/trabalhos/cozinha/cozinha-pronta.webp', 'A cozinha pronta: bancada em L de granito preto, armários grafite, nicho de madeira e forno embutido', ''),
+        tag: 'Projeto pronto',
+        title: ['Do desenho', 'à cozinha pronta'],
+      },
+      {
+        kind: 'drawing',
+        eyebrow: 'Planta',
+        title: 'Tudo começa no papel',
+        drawing: file('/trabalhos/cozinha/planta.png', 'Planta da cozinha estreita, com bancada em L no fundo, e as vistas A, B e C marcadas', '', 'contain'),
+        text: 'Uma cozinha estreita, com a bancada em L no fundo. As letras marcam as vistas que o marceneiro segue, parede por parede.',
+      },
+      {
+        kind: 'drawing',
+        eyebrow: 'Vista A',
+        title: 'Geladeira e bancada',
+        drawing: file('/trabalhos/cozinha/vista-geladeira.png', 'Vista da parede da geladeira: armários com fechamento em cima, geladeira embutida, lava-louças e nicho de madeira', '', 'contain'),
+        photo: file('/trabalhos/cozinha/geladeira-pronta.jpg', 'A mesma parede pronta: geladeira, lava-louças e micro-ondas no nicho de madeira', 'Pronta'),
+        photoPosition: '50% 55%',
+        text: 'Lava-louças embutida, bancada em L e o micro-ondas num nicho de madeira, na altura dos olhos.',
+      },
+      {
+        kind: 'drawing',
+        eyebrow: 'Vista B',
+        title: 'A parede de armários',
+        drawing: file('/trabalhos/cozinha/vista-armarios.jpg', 'Vista da parede de armários: armários altos, fechamento em cima e um nicho de madeira no meio', '', 'contain'),
+        photo: photo('/trabalhos/cozinha/armarios-pronta.jpg', 'Pronta'),
+        photoPosition: '50% 62%',
+        text: 'Armários altos, fechamento até o teto e um nicho de madeira. Cada porta tem medida antes de virar móvel.',
+      },
+      {
+        kind: 'compare',
+        eyebrow: 'Vista C',
+        title: 'A bancada em L',
+        left: file('/trabalhos/cozinha/vista-bancada.jpg', 'Vista da bancada: aéreos grafite, nicho de madeira, gavetas e forno embutido', 'Projeto', 'contain'),
+        right: file('/trabalhos/cozinha/cozinha-pronta.webp', 'A cozinha pronta: bancada em L de granito preto, armários grafite, nicho de madeira e forno embutido', 'Pronta'),
+        text: 'Aéreos, gavetas e forno: o que estava no desenho é o que foi montado.',
+      },
+      {
+        kind: 'cta',
+        eyebrow: 'Projeto por ambiente',
+        title: ['Projeto que a', 'marcenaria entende'],
+        text: 'Você recebe a planta, as vistas e o caderno técnico que o marceneiro segue. Me chame no WhatsApp pelo link da bio.',
+        send: ['A planta ou as medidas do ambiente', 'Fotos de como ele está hoje', 'A cidade onde fica o imóvel'],
+      },
+    ],
+    caption: `Um projeto bonito no 3D não basta: o marceneiro precisa saber exatamente o que montar. Por isso cada parede desta cozinha foi desenhada com medidas antes de virar móvel.
 
-Escolhi trabalhar com metragem pequena porque é onde cada decisão aparece. Em 40 m², um sofá fora de escala ocupa a sala inteira, e uma tomada no lugar errado vira uma extensão para sempre.
+Na planta, as letras marcam as vistas. Cada vista mostra uma parede inteira: onde fica a geladeira, a altura do nicho, as gavetas, o forno. E a cozinha pronta saiu igual ao desenho.
 
-Atendo online. Você me manda a planta, fotos e medidas, a gente conversa por vídeo e eu entrego o projeto pronto para comprar, reformar e montar, esteja você onde estiver.
+Arraste para comparar cada vista com a parede pronta.
 
-Se quiser conversar sobre o seu apê, o link do WhatsApp está na bio.
+Projeto por ambiente, com planta, vistas e caderno técnico.
 
-${hashtags}`,
+${cozinhaTags}`,
+  },
+
+  {
+    slug: 'viagem-jeronimos',
+    order: 10,
+    label: 'De viagem',
+    slides: [
+      {
+        kind: 'place',
+        image: { src: '/images/viagens/jeronimos-lisboa.jpg', alt: 'Beatriz caminhando sob as abóbadas de pedra do claustro do Mosteiro dos Jerónimos, em Lisboa' },
+        place: 'Mosteiro dos Jerónimos · Lisboa',
+        title: ['Tá, mas você', 'viu esse teto?'],
+      },
+    ],
+    caption: `Arquiteta viaja assim: tira a foto e já repara no teto.
+
+Esse é o do Mosteiro dos Jerónimos, em Lisboa. As linhas de pedra sobem pelas paredes, se abrem lá em cima e levam o olhar junto.
+
+E você, quando viaja, repara em quê? Me conta aqui nos comentários.
+
+${lisboaTags}`,
   },
 ]
 
-/** The profile grid once the nine posts are out, top row first. */
+/** The profile grid once all the posts are out, top row first. */
 export const grid: string[][] = [
-  ['ola', 'retrato', 'como-eu-projeto'],
-  ['cozinha-em-grafite', 'sala-painel-de-madeira', 'como-funciona'],
-  ['consultoria', 'projeto-por-ambiente', 'apartamento-completo'],
+  ['viagem-jeronimos', 'cozinha-do-desenho', 'viagem-park-guell'],
+  ['oi-escuta', 'oi-beatriz', 'oi-tetos'],
+  ['como-funciona', 'consultoria', 'projeto-por-ambiente'],
+  ['apartamento-completo'],
 ]
 
 export const findFeedPost = (slug: string) => feed.find((p) => p.slug === slug)
 
-/** Artboard id and file name of one slide: `cozinha-em-grafite-3`, or the slug for single posts. */
+/** Artboard id and file name of one slide: `cozinha-do-desenho-3`, or the slug for single posts. */
 export const slideId = (post: FeedPost, index: number) => (post.slides.length > 1 ? `${post.slug}-${index + 1}` : post.slug)

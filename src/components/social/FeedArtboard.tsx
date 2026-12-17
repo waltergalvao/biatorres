@@ -2,30 +2,19 @@ import Image from 'next/image'
 import { ArrowRight, Check } from 'lucide-react'
 import { POST_SIZE, SOCIAL_HANDLE } from '@/data/social'
 import type { ChipImage, FeedImage, FeedPost, Slide } from '@/data/feed'
-import { principles } from '@/data/about'
 import { PostArtboard } from './PostArtboard'
+import { OiFileira } from './OiFileira'
 import { WhatsAppIcon } from '../WhatsAppIcon'
 import { Monogram } from '../Monogram'
 
 /**
  * One slide of a feed post at its real size (1080×1350). Same language as the service posts in
  * PostArtboard: linen ground, Fraunces titles with an italic gold word, rounded photos, the brand
- * bar on top. The welcome banner and the last slide of each carousel are dark.
+ * bar on top. The last slide of each carousel is dark; the welcome row is its own design (OiFileira).
  *
  * The profile grid shows a 3:4 crop (about 34 px off each side), so text stays 64 px or more
  * from the left and right edges.
  */
-
-/**
- * Background of the studio portrait, sampled from the photo: about #1b191c at its side edges,
- * darker in the corners. The side tiles fade from that edge color outwards, so the three tiles
- * read as one dark backdrop.
- */
-const PORTRAIT_EDGE = '#1b191c'
-const PORTRAIT_OUTER = '#141215'
-const bannerBg = (side: 'left' | 'right') =>
-  `linear-gradient(to ${side === 'left' ? 'right' : 'left'}, ${PORTRAIT_OUTER}, ${PORTRAIT_EDGE})`
-const PORTRAIT = { src: '/images/beatriz-retrato-2026.jpg', alt: 'Beatriz Torres sorrindo, de camisa branca, sobre fundo escuro' }
 
 const { width: W, height: H } = POST_SIZE
 
@@ -35,20 +24,22 @@ export function FeedArtboard({ post, index, id }: { post: FeedPost; index: numbe
   switch (slide.kind) {
     case 'service':
       return <PostArtboard post={slide.post} id={id} />
-    case 'hello':
-      return <Hello id={id} />
-    case 'portrait':
-      return <Portrait id={id} />
-    case 'method':
-      return <Method id={id} />
+    case 'oi':
+      return <OiFileira part={slide.part} id={id} />
     case 'cover':
       return <Cover slide={slide} page={page} id={id} />
+    case 'project':
+      return <Project slide={slide} page={page} id={id} />
+    case 'place':
+      return <Place slide={slide} page={page} id={id} />
     case 'photo':
       return <PhotoSlide slide={slide} page={page} id={id} />
     case 'compare':
       return <Compare slide={slide} page={page} id={id} />
     case 'details':
       return <Details slide={slide} page={page} id={id} />
+    case 'drawing':
+      return <Drawing slide={slide} page={page} id={id} />
     case 'steps':
       return <Steps slide={slide} page={page} id={id} />
     case 'cta':
@@ -96,7 +87,7 @@ function Footer({ page, dark }: { page: Page; dark?: boolean }) {
     >
       <p className={dark ? 'text-clay-soft' : 'text-clay'}>{SOCIAL_HANDLE}</p>
       <p className={`flex items-center gap-3 tabular ${dark ? 'text-mist' : 'text-ink-soft'}`}>
-        {page.index === 0 && <span>Arraste para o lado</span>}
+        {page.index === 0 && !last && <span>Arraste para o lado</span>}
         {page.index > 0 && (
           <span>
             {page.index + 1} / {page.total}
@@ -108,22 +99,29 @@ function Footer({ page, dark }: { page: Page; dark?: boolean }) {
   )
 }
 
-function Photo({
+export function Photo({
   image,
   className,
   sizes,
   position,
+  style,
 }: {
   image: FeedImage | ChipImage
   className: string
   sizes: string
   position?: string
+  /** Box position, for callers that place it in px (TikTokArtboard). */
+  style?: React.CSSProperties
 }) {
   const chip = 'chip' in image ? image.chip : ''
+  // Drawings are shown whole, on white, with a margin; photos fill the frame.
+  const whole = image.fit === 'contain'
   return (
-    <div className={`absolute overflow-hidden bg-sand ${className}`}>
+    <div className={`absolute overflow-hidden ${whole ? 'bg-white' : 'bg-sand'} ${className}`} style={style}>
       {/* Beatriz's photos are already exported at about the post size: send them as they are. */}
-      <Image src={image.src} alt={image.alt} fill unoptimized sizes={sizes} className="object-cover" style={{ objectPosition: position }} />
+      <div className={whole ? (chip ? 'absolute inset-x-8 bottom-8 top-[84px]' : 'absolute inset-6') : 'absolute inset-0'}>
+        <Image src={image.src} alt={image.alt} fill unoptimized sizes={sizes} className={whole ? 'object-contain' : 'object-cover'} style={{ objectPosition: position }} />
+      </div>
       {chip && <Chip>{chip}</Chip>}
     </div>
   )
@@ -137,100 +135,9 @@ function Chip({ children }: { children: React.ReactNode }) {
   )
 }
 
-function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
+export function Eyebrow({ children, dark }: { children: React.ReactNode; dark?: boolean }) {
   return (
     <p className={`text-[16px] font-semibold uppercase tracking-[0.2em] ${dark ? 'text-ochre' : 'text-clay'}`}>{children}</p>
-  )
-}
-
-/* ── Welcome banner: three tiles that read as one image in the top row of the grid ──────────── */
-
-/** Gold rule at the same height on both side tiles; it runs into the portrait's edges. */
-function BannerRule({ side }: { side: 'left' | 'right' }) {
-  return (
-    <div
-      aria-hidden
-      className={`absolute top-[1222px] h-[2px] bg-clay-soft/50 ${side === 'left' ? 'left-[88px] right-0' : 'left-0 right-[88px]'}`}
-    />
-  )
-}
-
-function Hello({ id }: { id?: string }) {
-  return (
-    <Frame id={id} dark bg={bannerBg('left')}>
-      <Monogram weight={3} className="absolute left-[88px] top-[96px] h-[132px] w-auto text-clay-soft" />
-      <div className="absolute left-[88px] right-[88px] top-[470px]">
-        <Eyebrow dark>Boas-vindas</Eyebrow>
-        <p className="mt-8 font-display text-[124px] leading-[0.98] tracking-[-0.03em]">
-          Olá, eu sou a
-          <br />
-          <em className="italic text-clay-soft">Beatriz.</em>
-        </p>
-        <p className="mt-12 max-w-[800px] text-[32px] leading-[1.4] text-mist">
-          Arquiteta de interiores. Faço projetos para studios, primeiro apê e apartamentos de até 60&nbsp;m², online, para qualquer
-          cidade.
-        </p>
-      </div>
-      <BannerRule side="left" />
-      <p className="absolute left-[88px] top-[1252px] text-[22px] font-semibold text-clay-soft">{SOCIAL_HANDLE}</p>
-    </Frame>
-  )
-}
-
-function Portrait({ id }: { id?: string }) {
-  return (
-    <Frame id={id} dark bg={PORTRAIT_EDGE}>
-      {/* The portrait is 1080×1350 already: no crop, no resampling. */}
-      <Image src={PORTRAIT.src} alt={PORTRAIT.alt} fill unoptimized priority sizes="1080px" className="object-cover" />
-    </Frame>
-  )
-}
-
-/** The three principles of the about page, each cut to one line for the image. */
-const method: { title: string; text: string }[] = principles.map((p) => ({
-  title: p.title,
-  text: {
-    Escuta: 'Antes de desenhar, entendo a sua rotina e o que fica ou sai.',
-    Medida: 'Confiro cada móvel e cada passagem antes de você comprar ou quebrar.',
-    Clareza: 'Você sabe o que vai receber antes de começar.',
-  }[p.title] ?? p.text,
-}))
-
-/** Dimension line, the way an architect draws one: the line, an end tick and the figure on top. */
-function DimensionLine() {
-  return (
-    <>
-      <div aria-hidden className="absolute left-0 right-[88px] top-[1222px] h-[2px] bg-clay-soft/50" />
-      <div aria-hidden className="absolute right-[88px] top-[1196px] h-[54px] w-[2px] translate-x-1/2 bg-clay-soft/50" />
-      <div aria-hidden className="absolute right-[88px] top-[1209px] h-[2px] w-[30px] translate-x-1/2 -rotate-45 bg-clay-soft" />
-      <p className="absolute right-[120px] top-[1160px] font-display text-[30px] italic leading-none text-clay-soft">cada centímetro conta</p>
-    </>
-  )
-}
-
-function Method({ id }: { id?: string }) {
-  return (
-    <Frame id={id} dark bg={bannerBg('right')}>
-      <div className="absolute left-[88px] right-[88px] top-[150px]">
-        <Eyebrow dark>Como eu projeto</Eyebrow>
-        <ol className="mt-10">
-          {method.map((m, i) => (
-            <li key={m.title} className="border-t border-linen/15 pb-12 pt-10">
-              <p className="flex items-baseline gap-6">
-                <span className="w-[44px] text-[18px] font-semibold tracking-[0.18em] text-ochre tabular">0{i + 1}</span>
-                <span className="font-display text-[128px] leading-[0.9] tracking-[-0.03em]">
-                  {m.title}
-                  <span className="text-clay-soft">.</span>
-                </span>
-              </p>
-              <p className="ml-[68px] mt-4 max-w-[760px] text-[28px] leading-[1.35] text-mist">{m.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-      <DimensionLine />
-      <p className="absolute right-[88px] top-[1252px] text-[22px] font-semibold text-clay-soft">Arquitetura &amp; interiores</p>
-    </Frame>
   )
 }
 
@@ -248,6 +155,54 @@ function Cover({ slide, page, id }: { slide: Of<'cover'>; page: Page; id?: strin
       </p>
       <p className="absolute left-16 top-[1150px] text-[24px] text-ink-soft">{slide.facts}</p>
       <Footer page={page} />
+    </Frame>
+  )
+}
+
+/** Finished project cover: the room fills the slide, with a tag and the title low on the photo. */
+function Project({ slide, page, id }: { slide: Of<'project'>; page: Page; id?: string }) {
+  return (
+    <Frame id={id} dark>
+      <Image src={slide.image.src} alt={slide.image.alt} fill unoptimized sizes="1080px" className="object-cover" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[260px] bg-gradient-to-b from-ink/80 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[700px] bg-gradient-to-t from-ink/95 via-ink/60 to-transparent" />
+      <Header label={page.label} dark />
+      <div className="absolute inset-x-16 bottom-[158px]">
+        <p className="inline-flex items-center gap-3 rounded-full bg-clay-soft px-6 py-3 text-[22px] font-semibold text-ink">
+          <Check size={26} strokeWidth={2.6} aria-hidden />
+          {slide.tag}
+        </p>
+        <p className="mt-8 font-display text-[96px] leading-[0.98] tracking-[-0.025em]">
+          {slide.title[0]}
+          <br />
+          <em className="italic text-clay-soft">{slide.title[1]}</em>
+        </p>
+      </div>
+      <Footer page={page} dark />
+    </Frame>
+  )
+}
+
+/**
+ * Travel cover: the photo fills the slide. In these photos Beatriz stands in the lower half, so
+ * the place and the title sit at the top, over a dark fade, and a lighter fade carries the footer.
+ */
+function Place({ slide, page, id }: { slide: Of<'place'>; page: Page; id?: string }) {
+  return (
+    <Frame id={id} dark>
+      <Image src={slide.image.src} alt={slide.image.alt} fill unoptimized sizes="1080px" className="object-cover" />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-[620px] bg-gradient-to-b from-ink/90 via-ink/60 to-transparent" />
+      <div aria-hidden className="absolute inset-x-0 bottom-0 h-[260px] bg-gradient-to-t from-ink/80 to-transparent" />
+      <Header label={page.label} dark />
+      <div className="absolute left-16 right-16 top-[172px]">
+        <Eyebrow dark>{slide.place}</Eyebrow>
+        <p className="mt-6 font-display text-[88px] leading-[0.98] tracking-[-0.025em]">
+          {slide.title[0]}
+          <br />
+          <em className="italic text-clay-soft">{slide.title[1]}</em>
+        </p>
+      </div>
+      <Footer page={page} dark />
     </Frame>
   )
 }
@@ -300,6 +255,33 @@ function Details({ slide, page, id }: { slide: Of<'details'>; page: Page; id?: s
           </li>
         ))}
       </ul>
+      <Footer page={page} />
+    </Frame>
+  )
+}
+
+/**
+ * A drawing of the project above the finished room, the same wall in both. The drawings are wide
+ * and low-resolution, so they get the most room: no title block, the name goes above the text.
+ */
+function Drawing({ slide, page, id }: { slide: Of<'drawing'>; page: Page; id?: string }) {
+  return (
+    <Frame id={id}>
+      <Header label={page.label} />
+      {slide.photo ? (
+        <>
+          <Photo image={slide.drawing} className="left-16 right-16 top-[140px] h-[470px] rounded-[28px] border border-line" sizes="952px" />
+          <Photo image={slide.photo} className="left-16 right-16 top-[628px] h-[372px] rounded-[28px]" sizes="952px" position={slide.photoPosition} />
+        </>
+      ) : (
+        <Photo image={slide.drawing} className="left-16 right-16 top-[140px] h-[860px] rounded-[28px] border border-line" sizes="952px" />
+      )}
+      <div className="absolute left-16 right-16 top-[1032px]">
+        <Eyebrow>
+          {slide.eyebrow} · {slide.title}
+        </Eyebrow>
+        <p className="mt-3 text-[32px] leading-[1.38]">{slide.text}</p>
+      </div>
       <Footer page={page} />
     </Frame>
   )

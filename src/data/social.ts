@@ -54,7 +54,7 @@ export const socialPosts: SocialPost[] = [
     tag: 'Todos os ambientes',
     image: s['apartamento-completo'].hero.image,
     imageAlt: s['apartamento-completo'].hero.imageAlt,
-    card: { eyebrow: 'Para quem é', text: 'Studios e apês de até 60 m², com todos os ambientes.' },
+    card: { eyebrow: 'Para quem é', text: 'Studios e apartamentos, com todos os ambientes.' },
     features: ['Um conceito só, do início ao fim', 'Até 10 imagens 3D', 'Pronto antes das chaves', 'Memorial e caderno técnico'],
     cta: 'Chame no WhatsApp e mande a planta do apê',
   },
