@@ -6,6 +6,7 @@ import { audiences, type AudienceSlug } from '@/data/audiences'
 import {
   EMAIL,
   PRIMARY_CTA,
+  SOCIAL_LINKS,
   WHATSAPP_DISPLAY,
   audienceLinks,
   isArtboardRoute,
@@ -117,6 +118,13 @@ export function Footer() {
               <Column title="Beatriz Torres" links={[{ href: '/', label: 'Início' }, ...pageLinks]} />
               <ul className="mt-4">
                 <Contacts />
+                {SOCIAL_LINKS.map((link) => (
+                  <li key={link.href}>
+                    <a href={link.href} target="_blank" rel="noopener noreferrer" className={linkClass} data-placement="rodape">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
                 <li className="pt-2 text-[15px] text-mist">São Paulo, SP</li>
               </ul>
             </div>
