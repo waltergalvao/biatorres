@@ -12,6 +12,12 @@ export const WHATSAPP_DISPLAY = '+55 (11) 94715-4283'
 // TODO(owner): confirm this mailbox exists on the domain.
 export const EMAIL = `contato@${SITE_DOMAIN}`
 
+/** Beatriz's public profiles: the footer links to them and the structured data lists them (sameAs). */
+export const SOCIAL_LINKS = [
+  { label: 'Instagram', href: 'https://www.instagram.com/beatriztorresarquitetura/' },
+  { label: 'TikTok', href: 'https://www.tiktok.com/@beatriztorresarquitetura' },
+] as const
+
 export const DEFAULT_MESSAGE =
   'Olá, Beatriz! Vim pelo site e quero saber qual serviço faz sentido para o meu apartamento. Ele tem (m²):'
 

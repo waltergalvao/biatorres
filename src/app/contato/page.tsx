@@ -3,7 +3,7 @@
 import { useState, type FormEvent } from 'react'
 import { AnimateOnScroll } from '@/components/AnimateOnScroll'
 import { motion } from 'framer-motion'
-import { EMAIL, WHATSAPP_DISPLAY, waLink } from '@/lib/site'
+import { EMAIL, SOCIAL_LINKS, WHATSAPP_DISPLAY, waLink } from '@/lib/site'
 
 export default function ContatoPage() {
   const [submitted, setSubmitted] = useState(false)
@@ -61,9 +61,23 @@ export default function ContatoPage() {
                   </p>
                 </div>
 
-                {/* TODO(owner): the "Redes" block linked to instagram.com and pinterest.com, not to
-                    real profiles, so it was removed. Add it back with the real profile URLs (and
-                    add them to SAME_AS in src/lib/schema.ts). */}
+                <div>
+                  <h2 className="eyebrow mb-3">Redes</h2>
+                  <ul className="flex gap-6">
+                    {SOCIAL_LINKS.map((link) => (
+                      <li key={link.href}>
+                        <a
+                          href={link.href}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="text-ink hover:text-ink-soft transition-colors duration-300"
+                        >
+                          {link.label}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             </AnimateOnScroll>
           </div>

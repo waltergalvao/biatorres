@@ -8,7 +8,7 @@
 // entities, what the site states somewhere). No reviews or ratings until the
 // testimonials are real (see src/data/testimonials.ts).
 
-import { EMAIL, SITE_URL, WHATSAPP_NUMBER, serviceLinks } from '@/lib/site'
+import { EMAIL, SITE_URL, SOCIAL_LINKS, WHATSAPP_NUMBER, serviceLinks } from '@/lib/site'
 import { aboutSummary } from '@/data/about'
 import { areaPriceText, packageAreaText, services, serviceHref, serviceOrder, type Faq, type ServiceSlug } from '@/data/services'
 
@@ -45,9 +45,8 @@ const KNOWS_ABOUT = [
   'Consultoria de interiores online',
 ]
 
-/** Profiles of the business elsewhere (Instagram, Pinterest...). Add only real URLs. */
-// TODO(owner): add the Instagram (and any other) profile URL here once it exists.
-const SAME_AS: string[] = []
+/** Profiles of the business elsewhere, the same ones the footer links to. Add only real URLs (in src/lib/site.ts). */
+const SAME_AS: string[] = SOCIAL_LINKS.map((link) => link.href)
 
 type Thing = Record<string, unknown>
 
