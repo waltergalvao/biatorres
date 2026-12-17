@@ -31,6 +31,7 @@ DEFAULTS = dict(
     res=(1600, 900),
     # --- daylight
     sky_strength=0.8,
+    sky_sat=1.0,  # below 1 = a hazier, whiter sky: shadows in an open space turn less blue
     sun_strength=120.0,
     sun_dir=(0.86, -0.28, -0.42),  # direction the light TRAVELS; set per project from the window wall
     sun_angle_deg=5.0,  # wide disc = soft shadow edges, as if diffused by fabric
@@ -220,6 +221,83 @@ def lift(o, dz):
     mw.translation.z += dz
     o.matrix_world = mw
     bpy.context.view_layer.update()
+
+
+def section_cut(point, normal, cap_mat=None, keep_light=True):
+    """Reproduce a SketchUp section cut, which the GLB never carries.
+
+    Keeps what lies on the side `normal` points to, as SketchUp does. Meshes that cross the plane
+    are split there, and the cut is capped with `cap_mat` (SketchUp's dark section fill) where the
+    cut edges close into a loop. With keep_light, the part cut away stays in the scene hidden from
+    the camera, so it still shades and bounces light as the real building would.
+    Point and normal are in metres, world space. Returns (cut, hidden) counts."""
+    import bmesh
+
+    p0 = Vector(point)
+    n = Vector(normal).normalized()
+    bpy.context.view_layer.update()
+
+    def bisect(o, keep_positive, cap):
+        mw = o.matrix_world
+        lp = mw.inverted() @ p0
+        ln = (mw.to_3x3().transposed() @ n).normalized()
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        res = bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], dist=1e-6,
+                                     plane_co=lp, plane_no=ln,
+                                     clear_inner=keep_positive, clear_outer=not keep_positive)
+        if cap is not None:
+            # Imported meshes are unwelded triangles: the cut edges only close into loops once the
+            # vertices on the plane are merged. Without this no cap is made and the camera looks
+            # into the hollow wall, which renders black.
+            on_plane = [v for v in bm.verts if abs((v.co - lp).dot(ln)) < 1e-5]
+            bmesh.ops.remove_doubles(bm, verts=on_plane, dist=2e-5)
+            edges = [e for e in bm.edges if e.is_boundary and all(abs((v.co - lp).dot(ln)) < 1e-5 for v in e.verts)]
+            faces = []
+            if edges:
+                filled = bmesh.ops.triangle_fill(bm, use_beauty=True, use_dissolve=False, edges=edges, normal=ln)
+                faces = [f for f in filled["geom"] if isinstance(f, bmesh.types.BMFace)]
+            if faces:
+                mats = o.data.materials
+                if cap.name not in [m.name for m in mats if m]:
+                    mats.append(cap)
+                idx = [m.name if m else None for m in mats].index(cap.name)
+                bm.normal_update()
+                for f in faces:
+                    f.material_index = idx
+                    if f.normal.dot(ln) > 0:  # face the removed side, where the camera looks from
+                        f.normal_flip()
+        bm.to_mesh(o.data)
+        bm.free()
+        o.data.update()
+
+    cut = hidden = 0
+    for o in list(MESHES):
+        mn, mx = BOUNDS[o.name]
+        d = [(Vector((x, y, z)) - p0).dot(n) for x in (mn.x, mx.x) for y in (mn.y, mx.y) for z in (mn.z, mx.z)]
+        if min(d) >= 0:
+            continue
+        if max(d) <= 0:
+            if keep_light:
+                o.visible_camera = False
+            else:
+                o.hide_render = True
+            hidden += 1
+            continue
+        if o.data.users > 1:
+            o.data = o.data.copy()
+        if keep_light:
+            ghost = o.copy()
+            ghost.data = o.data.copy()
+            for c in o.users_collection:
+                c.objects.link(ghost)
+            ghost.visible_camera = False
+            bisect(ghost, keep_positive=False, cap=None)
+        bisect(o, keep_positive=True, cap=cap_mat)
+        BOUNDS[o.name] = bounds(o)
+        cut += 1
+    bpy.context.view_layer.update()
+    return cut, hidden
 
 
 def fix_mirrored_normals():
@@ -490,6 +568,107 @@ def build_plain(mat, color, rough=0.5, **extra):
     return mat
 
 
+def build_paint(mat, color, rough=0.62, stipple=0.25, uneven=0.05):
+    """Matte wall paint that is not a perfect CG plane: a fine roller stipple in the relief and
+    a slow drift in sheen and tone, as on a real painted wall. Shows mostly where light rakes.
+
+    stipple  strength of the fine relief (0 = flat)
+    uneven   how far roughness drifts across the wall; the tone drifts a fifth as much"""
+    nt, out = fresh(mat)
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    fine = nt.nodes.new("ShaderNodeTexNoise")
+    fine.inputs["Scale"].default_value = 420.0
+    fine.inputs["Detail"].default_value = 2.0
+    slow = nt.nodes.new("ShaderNodeTexNoise")
+    slow.inputs["Scale"].default_value = 1.3
+    slow.inputs["Detail"].default_value = 5.0
+    for n in (fine, slow):
+        nt.links.new(geo.outputs["Position"], n.inputs["Vector"])
+    r = map_range(nt, slow.outputs[0], 0.3, 0.7, rough - uneven, rough + uneven)
+    dark = tuple(c * (1.0 - uneven * 0.2) for c in color)
+    base = mix_color(nt, map_range(nt, slow.outputs[0], 0.3, 0.7, 0.0, 1.0), rgba(*color), rgba(*dark))
+    vals = {"Base Color": base, "Roughness": r}
+    if stipple > 0:
+        vals["Normal"] = bump(nt, fine.outputs[0], stipple, 0.0004)
+    principled(nt, out, **vals)
+    return mat
+
+
+def add_smudges(mat, amount=0.06, scale=5.0, streak=1.0):
+    """Give a finished material the uneven sheen of a surface that is used and wiped: roughness
+    drifts by up to `amount` in soft patches about 1/scale metres across. `streak` above 1
+    stretches the patches vertically, as wiping does on a cabinet front."""
+    nt = mat.node_tree
+    bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if bsdf is None:
+        return False
+    sock = bsdf.inputs["Roughness"]
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (scale, scale, scale / streak)
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 1.0
+    nz.inputs["Detail"].default_value = 6.0
+    nz.inputs["Roughness"].default_value = 0.65
+    nt.links.new(geo.outputs["Position"], mp.inputs["Vector"])
+    nt.links.new(mp.outputs[0], nz.inputs["Vector"])
+    delta = map_range(nt, nz.outputs[0], 0.35, 0.75, -amount * 0.3, amount)
+    if sock.is_linked:
+        src = sock.links[0].from_socket
+        nt.links.new(math_node(nt, "ADD", src, delta), sock)
+    else:
+        nt.links.new(math_node(nt, "ADD", sock.default_value, delta), sock)
+    return True
+
+
+def build_glazed_tile(glaze, grout, color=(0.84, 0.84, 0.825), rough=0.07, tone_var=0.02, tilt=0.012,
+                      grout_color=(0.66, 0.65, 0.63)):
+    """Glossy ceramic glaze and its grout, for tiles made by bevel_tile(). Each tile object gets
+    its own slight tone and a tiny tilt of its face, so reflections break from tile to tile as
+    they do on a real hand-set wall. Returns (glaze, grout)."""
+    nt, out = fresh(glaze)
+    info = nt.nodes.new("ShaderNodeObjectInfo")
+    wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+    wn.noise_dimensions = "1D"
+    nt.links.new(info.outputs["Random"], wn.inputs["W"])
+    dark = tuple(c * (1.0 - tone_var) for c in color)
+    base = mix_color(nt, info.outputs["Random"], rgba(*color), rgba(*dark))
+    # normal = bevelled face normal + a small random vector per object
+    bv = nt.nodes.new("ShaderNodeBevel")
+    bv.samples = 4
+    bv.inputs["Radius"].default_value = 0.0012
+    off = nt.nodes.new("ShaderNodeVectorMath")
+    off.operation = "SUBTRACT"
+    nt.links.new(wn.outputs["Color"], off.inputs[0])
+    off.inputs[1].default_value = (0.5, 0.5, 0.5)
+    sc = nt.nodes.new("ShaderNodeVectorMath")
+    sc.operation = "SCALE"
+    nt.links.new(off.outputs[0], sc.inputs[0])
+    sc.inputs["Scale"].default_value = 2.0 * tilt
+    add = nt.nodes.new("ShaderNodeVectorMath")
+    add.operation = "ADD"
+    nt.links.new(bv.outputs[0], add.inputs[0])
+    nt.links.new(sc.outputs[0], add.inputs[1])
+    nrm = nt.nodes.new("ShaderNodeVectorMath")
+    nrm.operation = "NORMALIZE"
+    nt.links.new(add.outputs[0], nrm.inputs[0])
+    # a slow waviness in the glaze itself
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    nz = nt.nodes.new("ShaderNodeTexNoise")
+    nz.inputs["Scale"].default_value = 38.0
+    nz.inputs["Detail"].default_value = 1.0
+    nt.links.new(geo.outputs["Position"], nz.inputs["Vector"])
+    bn = nt.nodes.new("ShaderNodeBump")
+    bn.inputs["Strength"].default_value = 0.06
+    bn.inputs["Distance"].default_value = 0.002
+    nt.links.new(nz.outputs[0], bn.inputs["Height"])
+    nt.links.new(nrm.outputs[0], bn.inputs["Normal"])
+    principled(nt, out, **{"Base Color": base, "Roughness": rough, "Normal": bn.outputs["Normal"],
+                           "Coat Weight": 0.5, "Coat Roughness": 0.03})
+    build_plain(grout, grout_color, rough=0.9)
+    return glaze, grout
+
+
 def build_emission(mat, kelvin, strength):
     nt, out = fresh(mat)
     bb = nt.nodes.new("ShaderNodeBlackbody")
@@ -520,19 +699,30 @@ def build_glass(mat, color=(1.0, 1.0, 1.0), rough=0.02, ior=1.5):
 
 
 def build_floor(mat, image, mapping, sat=0.35, val=1.32, grout_uv=0.0035, grout_color=(0.52, 0.51, 0.49),
-                rough_range=(0.16, 0.27)):
+                rough_range=(0.16, 0.27), tile_var=0.0):
     """Tiled floor with real joints. Joints follow the tile texture's own UV repeat, so the layout
     the architect drew is kept. One UV unit must equal one tile: check with uv_per_meter().
 
     sat/val     colour correction (the defaults turn a light gray tile image into white porcelain)
     grout_uv    half-width of the joint in UV units (0.0035 is about 3 mm on a 90 cm tile)
     rough_range lower = glossier; (0.16, 0.27) is a satin finish
+    tile_var    how much each tile differs in brightness from its neighbours (0.03 = up to 3 %), as
+                tiles from different boxes do. 0 = every tile identical, which reads as a repeat
     """
     nt, out = fresh(mat)
     img, mp = add_uv_image(nt, image, mapping)
     tile = hsv(nt, img.outputs["Color"], sat=sat, val=val)
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     nt.links.new(mp.outputs["Vector"], sep.inputs[0])
+    if tile_var > 0:
+        cell = nt.nodes.new("ShaderNodeCombineXYZ")
+        for axis in (0, 1):
+            nt.links.new(math_node(nt, "FLOOR", sep.outputs[axis]), cell.inputs[axis])
+        wn = nt.nodes.new("ShaderNodeTexWhiteNoise")
+        wn.noise_dimensions = "3D"
+        nt.links.new(cell.outputs[0], wn.inputs["Vector"])
+        tile = hsv(nt, tile)
+        nt.links.new(map_range(nt, wn.outputs["Value"], 0.0, 1.0, 1.0 - tile_var, 1.0 + tile_var), tile.node.inputs[2])
     edges = []
     for axis in (0, 1):
         f = math_node(nt, "FRACT", sep.outputs[axis])
@@ -691,6 +881,152 @@ def add_box(name, mn, mx, mat):
     ob = bpy.data.objects.new(name, me)
     scene.collection.objects.link(ob)
     me.materials.append(mat)
+    return ob
+
+
+def bevel_tile(o, glaze, grout, bevel=0.012, rise=0.004, joint=0.0012):
+    """Turn a flat rectangular tile face into a real bevelled tile: a thin grout joint around it,
+    four sloping sides and a raised flat centre. Painted bevels in a texture do not catch light;
+    these do. `o` must be a flat rectangle (two triangles or one quad); it is rebuilt in world
+    space, facing the way it faced. Returns False when it is not a rectangle."""
+    mw = o.matrix_world
+    me = o.data
+    if not me.polygons:
+        return False
+    n = Vector((0.0, 0.0, 0.0))
+    for p in me.polygons:
+        n += (mw.to_3x3() @ p.normal).normalized() * p.area
+    n.normalize()
+    pts = []
+    for v in me.vertices:
+        w = mw @ v.co
+        if not any((w - q).length < 1e-5 for q in pts):
+            pts.append(w)
+    if len(pts) != 4:
+        return False
+    c = sum(pts, Vector()) / 4
+    u = pts[0] - c
+    u = (u - n * u.dot(n)).normalized()
+    v = n.cross(u)
+    pts.sort(key=lambda q: math.atan2((q - c).dot(v), (q - c).dot(u)))  # counter-clockwise seen from the front
+    e1 = (pts[1] - pts[0]).normalized()
+    e2 = (pts[3] - pts[0]).normalized()
+    w1, w2 = (pts[1] - pts[0]).length, (pts[3] - pts[0]).length
+    if min(w1, w2) < 2 * (joint + bevel) + 0.004:
+        bevel = max(0.002, min(w1, w2) / 2 - joint - 0.004)
+
+    def ring(inset, lift_by):
+        return [pts[0] + e1 * inset + e2 * inset + n * lift_by,
+                pts[0] + e1 * (w1 - inset) + e2 * inset + n * lift_by,
+                pts[0] + e1 * (w1 - inset) + e2 * (w2 - inset) + n * lift_by,
+                pts[0] + e1 * inset + e2 * (w2 - inset) + n * lift_by]
+
+    verts = ring(0.0, 0.0) + ring(joint, 0.0) + ring(joint + bevel, rise)
+    faces, mats = [], []
+    for k, mi in ((0, 1), (4, 0)):
+        for i in range(4):
+            j = (i + 1) % 4
+            faces.append((k + i, k + j, k + 4 + j, k + 4 + i))
+            mats.append(mi)
+    faces.append((8, 9, 10, 11))
+    mats.append(0)
+    new = bpy.data.meshes.new(me.name + "_bevel")
+    new.from_pydata([tuple(p) for p in verts], [], faces)
+    new.materials.append(glaze)
+    new.materials.append(grout)
+    for p, mi in zip(new.polygons, mats):
+        p.material_index = mi
+    new.update()
+    if new.polygons[-1].normal.dot(n) < 0:  # keep the face pointing the way it did
+        new.flip_normals()
+    o.data = new
+    o.matrix_world = mw.Identity(4)
+    return True
+
+
+def rounded(profile, r, steps=5):
+    """Round every inner corner of a 2D polyline [(a, b), ...] with radius r. For lathe profiles."""
+    out = [profile[0]]
+    for i in range(1, len(profile) - 1):
+        p0, p1, p2 = (Vector((q[0], q[1])) for q in profile[i - 1:i + 2])
+        d0, d1 = (p0 - p1), (p2 - p1)
+        rr = min(r, d0.length * 0.45, d1.length * 0.45)
+        a, b = p1 + d0.normalized() * rr, p1 + d1.normalized() * rr
+        for k in range(steps + 1):
+            t = k / steps
+            q = a.lerp(p1, t).lerp(p1.lerp(b, t), t)  # quadratic Bezier through the corner
+            out.append((q.x, q.y))
+    out.append(profile[-1])
+    return out
+
+
+def lathe_part(profile, origin, axis=(0.0, 0.0, 1.0), segments=48):
+    """Solid of revolution: profile is [(radius, height), ...] along `axis` from `origin`.
+    A radius of 0 at either end closes it with a pole. Returns (verts, faces) for add_mesh()."""
+    rot = Vector(axis).normalized().to_track_quat("Z", "Y").to_matrix()
+    o = Vector(origin)
+    verts, faces, rings = [], [], []
+    for r, h in profile:
+        if r <= 1e-7:
+            rings.append([len(verts)])
+            verts.append(o + rot @ Vector((0.0, 0.0, h)))
+        else:
+            rings.append(list(range(len(verts), len(verts) + segments)))
+            for s in range(segments):
+                a = 2 * math.pi * s / segments
+                verts.append(o + rot @ Vector((r * math.cos(a), r * math.sin(a), h)))
+    for ra, rb in zip(rings, rings[1:]):
+        for s in range(segments):
+            t = (s + 1) % segments
+            if len(ra) == 1 and len(rb) == 1:
+                continue
+            if len(ra) == 1:
+                faces.append((ra[0], rb[t], rb[s]))
+            elif len(rb) == 1:
+                faces.append((ra[s], ra[t], rb[0]))
+            else:
+                faces.append((ra[s], ra[t], rb[t], rb[s]))
+    return verts, faces
+
+
+def tube_part(path, radius, segments=32):
+    """Round tube swept along a list of points (open ends: hide them inside other parts).
+    Returns (verts, faces) for add_mesh()."""
+    pts = [Vector(p) for p in path]
+    verts, faces = [], []
+    prev_t = (pts[1] - pts[0]).normalized()
+    nrm = prev_t.orthogonal().normalized()
+    for i, p in enumerate(pts):
+        t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+        nrm = (prev_t.rotation_difference(t) @ nrm).normalized()  # carry the frame along without twisting
+        prev_t = t
+        b = t.cross(nrm)
+        for s in range(segments):
+            a = 2 * math.pi * s / segments
+            verts.append(p + (nrm * math.cos(a) + b * math.sin(a)) * radius)
+    for i in range(len(pts) - 1):
+        for s in range(segments):
+            u = (s + 1) % segments
+            faces.append((i * segments + s, i * segments + u, (i + 1) * segments + u, (i + 1) * segments + s))
+    return verts, faces
+
+
+def add_mesh(name, parts, mat, smooth=True):
+    """One object from several (verts, faces) parts, e.g. from lathe_part() and tube_part()."""
+    verts, faces = [], []
+    for pv, pf in parts:
+        base = len(verts)
+        verts.extend(tuple(v) for v in pv)
+        faces.extend(tuple(base + i for i in f) for f in pf)
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mat)
+    if smooth:
+        for p in me.polygons:
+            p.use_smooth = True
+    me.update()
+    ob = bpy.data.objects.new(name, me)
+    scene.collection.objects.link(ob)
     return ob
 
 
@@ -977,6 +1313,57 @@ def sketchup_camera(eye_in, target_in=None, direction=None, fov_v_deg=35.0, see_
     return cam
 
 
+def level_camera(eye, target, fov_v_deg=50.0, clip_start=0.05):
+    """A camera held level, as an architectural photographer holds it: walls stay vertical in the
+    picture. It points horizontally towards `target` and reaches the target's height with a lens
+    shift instead of a tilt. eye and target in metres. fov_v_deg is the vertical field of view."""
+    eye, target = Vector(eye), Vector(target)
+    d = target - eye
+    flat = Vector((d.x, d.y, 0.0))
+    cam_data = bpy.data.cameras.new("RN_Level_Camera")
+    cam_data.sensor_fit = "VERTICAL"
+    cam_data.sensor_height = 24.0
+    cam_data.lens = 12.0 / math.tan(math.radians(fov_v_deg) / 2)
+    # Blender measures shift in units of the larger side of the frame
+    rx, ry = CFG["res"]
+    half_v = math.tan(math.radians(fov_v_deg) / 2)
+    cam_data.shift_y = (d.z / flat.length) / (2.0 * half_v) * (ry / max(rx, ry))
+    cam_data.clip_start = clip_start
+    cam_data.clip_end = 200.0
+    cam = bpy.data.objects.new("RN_Level_Camera", cam_data)
+    scene.collection.objects.link(cam)
+    cam.location = eye
+    cam.rotation_euler = flat.normalized().to_track_quat("-Z", "Y").to_euler()
+    scene.camera = cam
+    print("CAMERA level, eye", tuple(round(v, 3) for v in eye), "towards", tuple(round(v, 2) for v in flat.normalized()),
+          "shift_y", round(cam_data.shift_y, 3))
+    return cam
+
+
+def backdrop(color, horizon=None):
+    """Show the camera a plain backdrop instead of the sky, as a studio photograph of a model has.
+    The sky still lights the scene and still shows in reflections. Call it after daylight().
+    With `horizon`, the backdrop fades from `color` at the top of the view to `horizon` low down."""
+    wnt = scene.world.node_tree
+    bg = next(n for n in wnt.nodes if n.type == "BACKGROUND")
+    wout = next(n for n in wnt.nodes if n.type == "OUTPUT_WORLD")
+    flat = wnt.nodes.new("ShaderNodeBackground")
+    flat.inputs["Color"].default_value = rgba(*color)
+    if horizon is not None:
+        geo = wnt.nodes.new("ShaderNodeNewGeometry")
+        sep = wnt.nodes.new("ShaderNodeSeparateXYZ")
+        wnt.links.new(geo.outputs["Incoming"], sep.inputs[0])
+        # Incoming points back at the camera: its z is high where the camera looks down
+        wnt.links.new(mix_color(wnt, map_range(wnt, sep.outputs[2], -0.1, 0.6, 0.0, 1.0, smooth=True),
+                                rgba(*color), rgba(*horizon)), flat.inputs["Color"])
+    lp = wnt.nodes.new("ShaderNodeLightPath")
+    mix = wnt.nodes.new("ShaderNodeMixShader")
+    wnt.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0])
+    wnt.links.new(bg.outputs[0], mix.inputs[1])
+    wnt.links.new(flat.outputs[0], mix.inputs[2])
+    wnt.links.new(mix.outputs[0], wout.inputs["Surface"])
+
+
 # =========================================================================== light
 def daylight():
     """Sky plus a separate sun whose direction, strength, softness and colour come from CFG."""
@@ -995,7 +1382,10 @@ def daylight():
     bg = wnt.nodes.new("ShaderNodeBackground")
     bg.inputs["Strength"].default_value = CFG["sky_strength"]
     wout = wnt.nodes.new("ShaderNodeOutputWorld")
-    wnt.links.new(sky.outputs[0], bg.inputs["Color"])
+    sky_col = sky.outputs[0]
+    if CFG.get("sky_sat", 1.0) != 1.0:
+        sky_col = hsv(wnt, sky_col, sat=CFG["sky_sat"])
+    wnt.links.new(sky_col, bg.inputs["Color"])
     wnt.links.new(bg.outputs[0], wout.inputs["Surface"])
 
     sun_data = bpy.data.lights.new("RN_Sun", "SUN")
@@ -1153,7 +1543,8 @@ def setup_render():
     scene.cycles.diffuse_bounces = 6
     scene.cycles.glossy_bounces = 6
     scene.cycles.transmission_bounces = 12
-    scene.cycles.transparent_max_bounces = 24
+    # A scene that sets more (layered foliage seen or crossed by the sun) keeps its value
+    scene.cycles.transparent_max_bounces = max(24, scene.cycles.transparent_max_bounces)
     scene.cycles.caustics_reflective = False
     scene.cycles.caustics_refractive = False
     scene.cycles.sample_clamp_indirect = 8.0

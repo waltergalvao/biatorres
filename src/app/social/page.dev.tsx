@@ -1,50 +1,108 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
-import { PostArtboard } from '@/components/social/PostArtboard'
-import { DownloadAll, DownloadPost } from '@/components/social/DownloadPosts'
-import { POST_SIZE, socialPosts } from '@/data/social'
+import { FeedArtboard } from '@/components/social/FeedArtboard'
+import { InstagramProfile, type IgOption, type IgPost, type IgProfile } from '@/components/social/InstagramProfile'
+import { SocialViews } from '@/components/social/SocialViews'
+import { TikTokArtboard } from '@/components/social/TikTokArtboard'
+import { TikTokProfile, type TtPost } from '@/components/social/TikTokProfile'
+import { FIRST_COMMENT, feed, findFeedPost, grid, slideId, type FeedPost } from '@/data/feed'
+import { StoryArtboard } from '@/components/social/StoryArtboard'
+import { sobreMim } from '@/data/stories'
+import { tiktokFeed, tiktokGrid } from '@/data/tiktok'
+import { SITE_DOMAIN } from '@/lib/site'
 
-// All Instagram posts at a glance, with download buttons. Internal: not linked from the site
-// and not indexed.
-export const metadata: Metadata = { title: 'Posts', robots: { index: false, follow: false } }
+// The Instagram posts for review, drawn as the Instagram profile: click a post to see it as it
+// will look there, with the caption and the pinned comment. A post given more than one option in
+// `versions` gets a side menu to compare them. Internal: not linked from the site and not indexed.
+// A switch in the warning bar on top shows the same posts as the TikTok profile (src/data/tiktok.ts).
+//
+// `npm run social:export` reads this page: the hidden links (posting order, Instagram and TikTok),
+// the first comment and #grade.
+export const metadata: Metadata = { title: 'Instagram', robots: { index: false, follow: false } }
 
-const SCALE = 0.36
+// TODO(owner): the real Instagram handle, once the profile exists.
+const profile: IgProfile = {
+  handle: 'beatriztorresarquitetura',
+  name: 'Beatriz Torres',
+  category: 'Arquiteta',
+  bio: ['Arquitetura de interiores ✦ online, para qualquer cidade', 'Escuta, medida e clareza em cada projeto', '↓ Fale comigo no WhatsApp'],
+  link: SITE_DOMAIN,
+  avatar: '/images/beatriz-perfil-instagram.jpg',
+  // Suggested highlights (story covers); the ones with `stories` open on a click. “Projetos” and “Antes e depois” come back
+  // once there are about three finished projects with photos.
+  highlights: [
+    {
+      label: 'Sobre mim',
+      src: '/images/beatriz-retrato-2026.jpg',
+      stories: sobreMim.map((s) => ({ slug: s.slug, node: <StoryArtboard story={s} id={`post-${s.slug}`} /> })),
+    },
+    { label: 'Como funciona', src: '/images/beatriz-obra.jpg' },
+  ],
+}
+
+/** The version in src/data/feed.ts, with download ids. */
+function current(post: FeedPost): IgOption {
+  return {
+    key: 'atual',
+    name: 'Atual',
+    note: 'A que está no feed',
+    slides: post.slides.map((_, i) => <FeedArtboard key={i} post={post} index={i} id={`post-${slideId(post, i)}`} />),
+    downloads: post.slides.map((_, i) => slideId(post, i)),
+  }
+}
+
+/** Extra versions to compare, by post slug. Empty when every post is decided. */
+const versions: Record<string, IgOption[]> = {}
+
+function toIg(post: FeedPost): IgPost {
+  return {
+    slug: post.slug,
+    order: post.order,
+    label: post.label,
+    caption: post.caption,
+    options: [current(post), ...(versions[post.slug] ?? [])],
+  }
+}
+
+/** A post redrawn at 9:16 for TikTok, with download ids. */
+function toTikTok(post: FeedPost): TtPost {
+  return {
+    slug: post.slug,
+    order: post.order,
+    label: post.label,
+    caption: post.caption,
+    slides: post.slides.map((_, i) => <TikTokArtboard key={i} post={post} index={i} id={`post-tiktok-${slideId(post, i)}`} />),
+    downloads: post.slides.map((_, i) => `tiktok-${slideId(post, i)}`),
+  }
+}
 
 export default function SocialIndexPage() {
+  const posts = grid.flat().map((slug) => toIg(findFeedPost(slug)!))
   return (
-    <div data-no-zoom className="min-h-screen bg-sand-deep px-6 py-12 md:px-12">
-      <p className="eyebrow">Interno</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-6">
-        <div>
-          <h1 className="font-display text-display-sm text-ink">Posts para o Instagram</h1>
-          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-soft">
-            {POST_SIZE.width}×{POST_SIZE.height} px (4:5). Baixe cada post em PNG ou todos de uma vez. Clique em um post para vê-lo no
-            tamanho real.
-          </p>
-        </div>
-        <DownloadAll slugs={socialPosts.map((p) => p.slug)} />
-      </div>
-      <ul className="mt-10 flex flex-wrap gap-8">
-        {socialPosts.map((post) => (
-          <li key={post.slug}>
-            <Link
-              href={`/social/${post.slug}`}
-              className="block rounded-[12px] shadow-[0_20px_40px_-24px_rgb(var(--color-ink)/0.6)] transition-transform duration-300 hover:-translate-y-1"
-            >
-              <div className="overflow-hidden rounded-[12px]" style={{ width: POST_SIZE.width * SCALE, height: POST_SIZE.height * SCALE }}>
-                {/* Full-size artboard, scaled down for the preview; the download captures it at 1080×1350. */}
-                <div style={{ transform: `scale(${SCALE})`, transformOrigin: 'top left' }}>
-                  <PostArtboard post={post} id={`post-${post.slug}`} />
-                </div>
-              </div>
-            </Link>
-            <div className="mt-4 flex items-center justify-between gap-4">
-              <p className="text-[14px] font-semibold text-ink">{post.slug}.png</p>
-              <DownloadPost slug={post.slug} />
-            </div>
-          </li>
+    <div data-no-zoom>
+      <SocialViews
+        instagram={<InstagramProfile posts={posts} profile={profile} firstComment={FIRST_COMMENT} />}
+        tiktok={
+          <TikTokProfile
+            posts={tiktokGrid.map(toTikTok)}
+            profile={{ handle: profile.handle, name: profile.name, bio: profile.bio, link: profile.link, avatar: profile.avatar }}
+            firstComment={FIRST_COMMENT}
+          />
+        }
+      />
+      {/* For the export script: the posts in posting order and the pinned comment. */}
+      <nav className="sr-only" aria-hidden>
+        {feed.map((p) => (
+          <a key={p.slug} data-post href={`/social/${p.slug}`} tabIndex={-1}>
+            {p.label}
+          </a>
         ))}
-      </ul>
+        {tiktokFeed.map((p) => (
+          <a key={p.slug} data-tiktok-post href={`/social/tiktok/${p.slug}`} tabIndex={-1}>
+            {p.label}
+          </a>
+        ))}
+        <p data-comment>{FIRST_COMMENT}</p>
+      </nav>
     </div>
   )
 }
