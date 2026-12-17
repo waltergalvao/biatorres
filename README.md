@@ -70,6 +70,17 @@ npm run indexnow -- --all       # every page, e.g. after changing prices
 
 The key file is `public/eef4f03111b1a8f9df1666c2a7ca61b6.txt`; it must stay published for submissions to be accepted.
 
+## Social media
+
+Instagram and TikTok work is guided by four skills in `.claude/skills/`, written in Portuguese from a social-media course for architects (5 lessons and its ideas-bank PDF) and adapted to Beatriz's niche:
+
+| Skill | Use it to |
+|---|---|
+| `redes-estrategia` | Answer questions about the accounts (bio, highlights, timing, trends, boosting, metrics). Holds the editorial line and the clients' pains, desires and fears that the other three use. |
+| `redes-calendario` | Plan the week or month, turn one project into several posts, and schedule (drafts are approved before anything is scheduled). Includes the course's ideas bank by creative format. |
+| `redes-conteudo` | Write captions, Reels and TikTok scripts, carousels and stories in Beatriz's voice (same rules as `artigos-blog`: no prices, nothing invented). |
+| `redes-autoridade` | Make posts that need no client project: tips, common mistakes, measurements, myth or truth, annotated floor plans, concept renders, and blog articles turned into posts. |
+
 ## Renders
 
 Photorealistic stills of a project are rendered with Blender from the SketchUp model. In Claude Code, run `/render-interior` (`.claude/skills/render-interior/SKILL.md`): it inspects the exported model, asks about materials, lamps and light before building anything, then writes a scene script, previews and renders.
